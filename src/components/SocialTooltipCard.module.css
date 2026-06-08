@@ -1,0 +1,50 @@
+.layer {
+  width: 55px;
+  height: 55px;
+  transition: transform 0.3s;
+}
+.icon:hover .layer {
+  transform: rotate(-35deg) skew(20deg);
+}
+.layerSpan {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid #e6683c;
+  border-radius: 15px;
+  transition: all 0.3s;
+  opacity: 0;
+}
+.icon:hover .layerSpan:nth-child(1) { opacity: 0.2; }
+.icon:hover .layerSpan:nth-child(2) { opacity: 0.4; transform: translate(-5px, 5px); }
+.icon:hover .layerSpan:nth-child(3) { opacity: 0.6; transform: translate(-10px, 10px); }
+.icon:hover .layerSpan:nth-child(4) { opacity: 0.8; transform: translate(-15px, 15px); }
+.icon:hover .layerSpan:nth-child(5) { opacity: 1; transform: translate(-20px, 20px); }
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+.container:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: bottom 0.3s ease, opacity 0.3s ease;
+}
+.icon:hover .label {
+  bottom: -28px;
+  opacity: 1;
+}

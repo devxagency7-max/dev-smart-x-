@@ -1,0 +1,110 @@
+{
+  "Nav": {
+    "home": "Home",
+    "about": "About",
+    "solutions": "Solutions",
+    "projects": "Projects",
+    "profile": "Company Profile",
+    "contact": "Contact Us",
+    "admin": "Admin",
+    "clients": "Client Voices",
+    "testimonials": "Client Voices",
+    "process": "How We Work",
+    "getInTouch": "Get In Touch"
+  },
+  "Hero": {
+    "line1": "WE BUILD",
+    "line2": "INTELLIGENT",
+    "line3": "BUSINESS SYSTEMS.",
+    "subtitle": "AI. Software. Automation. Engineered for exponential growth and digital evolution.",
+    "ctaStart": "Start Your Project",
+    "ctaExplore": "Explore Our Universe"
+  },
+  "About": {
+    "title": "Who We Are",
+    "subtitle": "We don't create software. We engineer digital evolution.",
+    "desc1": "At DevSmartX, we believe that technology should not only solve problems—it should create new operational opportunities. Based in Cairo, Egypt, we are a high-end AI & software systems engineering firm delivering intelligent platforms that transform traditional enterprises into AI-powered powerhouses.",
+    "desc2": "Our team of award-winning engineers, data scientists, and product designers collaborate to design operating systems of the future. We bridge the gap between complex machine learning algorithms and practical commercial scaling.",
+    "visionTitle": "Our Vision",
+    "visionDesc": "To be the leading AI & Digital Transformation partner in the Middle East, setting the benchmark for architectural excellence and intelligent system engineering.",
+    "missionTitle": "Our Mission",
+    "missionKey": "Our Mission",
+    "missionDesc": "To automate business complexity, elevate profit margins, and drive structural growth for our partners through robust software and custom AI integrations."
+  },
+  "Solutions": {
+    "title": "Solutions Universe",
+    "subtitle": "Harness the power of neural systems and custom enterprise architecture.",
+    "ai_agents": "AI Agents",
+    "ai_agents_desc": "Autonomous agents designed to manage operations, customer support, and complex database tasks without human latency.",
+    "computer_vision": "Computer Vision",
+    "computer_vision_desc": "Real-time visual monitoring, object detection, and safety analytics to secure and automate industrial workflows.",
+    "machine_learning": "Machine Learning",
+    "machine_learning_desc": "Predictive modeling, custom regression, and neural networks trained on proprietary business datasets.",
+    "nlp": "Natural Language (NLP)",
+    "nlp_desc": "Intelligent contract analysis, semantic search engine integration, and multilingual text parsing pipelines.",
+    "automation": "AI Automation",
+    "automation_desc": "End-to-end process automation and integration between legacy software and modern AI models.",
+    "enterprise": "Enterprise Systems",
+    "enterprise_desc": "High-availability custom ERP platforms, web platforms, and mobile apps built to scale for millions of active users."
+  },
+  "Projects": {
+    "title": "Featured Projects",
+    "subtitle": "Step into our digital showcase of engineered innovations.",
+    "filterAll": "All",
+    "filterAI": "AI Solutions",
+    "filterWeb": "Web Platforms",
+    "filterMobile": "Mobile Apps",
+    "filterERP": "ERP & Enterprise",
+    "filterAutomation": "Automation",
+    "viewProject": "Deep Dive Project",
+    "visitLive": "Visit Platform",
+    "techUsed": "Technologies Used",
+    "impactMetrics": "Business Impact",
+    "back": "Back to Universe"
+  },
+  "Stats": {
+    "projects": "25+",
+    "projects_label": "Projects Delivered",
+    "satisfaction": "98%",
+    "satisfaction_label": "Client Satisfaction",
+    "hours": "1000+",
+    "hours_label": "Hours of AI Development",
+    "support": "24/7",
+    "support_label": "Technical Partnership"
+  },
+  "TechStack": {
+    "title": "Technology Stack",
+    "subtitle": "Robust, modern engineering layers designed for speed and long-term horizontal scaling."
+  },
+  "Testimonials": {
+    "title": "Testimonials",
+    "subtitle": "Holographic projections of trust from our enterprise partners."
+  },
+  "Profile": {
+    "title": "Company Profile",
+    "subtitle": "DevSmartX at a Glance",
+    "desc": "Download our comprehensive company profile to explore our complete technological capabilities, enterprise case studies, and engineering framework details.",
+    "foundedLabel": "Founded",
+    "foundedValue": "Cairo, Egypt (Serving Global Clients)",
+    "sizeLabel": "Specialization",
+    "sizeValue": "Enterprise Software & AI Integration",
+    "specsLabel": "Core Stack",
+    "specsValue": "Next.js, Python, TensorFlow, PyTorch, ASP.NET Core",
+    "downloadBtn": "Download Profile PDF",
+    "downloading": "Downloading..."
+  },
+  "Contact": {
+    "title": "Initiate Connection",
+    "subtitle": "Establish a direct link with our engineering team to build the future.",
+    "name": "Full Name",
+    "email": "Business Email",
+    "company": "Company Name",
+    "message": "Message / Project Brief",
+    "service": "Service of Interest",
+    "selectService": "Select a Service...",
+    "submit": "Initiate Project Link",
+    "sending": "Establishing Link...",
+    "success": "Connection established successfully. Our agents will reach out shortly.",
+    "error": "Failed to transmit data. Please try again or contact us via WhatsApp."
+  }
+}

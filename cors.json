@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["http://localhost:3000", "https://devsmartx-e5fb6.web.app", "https://devsmartx-e5fb6.firebaseapp.com"],
+    "method": ["GET", "PUT", "POST", "DELETE", "HEAD"],
+    "maxAgeSeconds": 3600,
+    "responseHeader": ["Content-Type", "Authorization", "Content-Length", "x-goog-resumable"]
+  }
+]

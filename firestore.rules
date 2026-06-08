@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ── Public read-only collections ─────────────────────────────────────
+    // Anyone (no auth) can READ these collections (website public pages)
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /site_config/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /services/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /projects/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /clients/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /team/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ── Leads (Contact Form) ─────────────────────────────────────────────
+    // Anyone can CREATE a lead (contact form submit)
+    // Only authenticated admins can read / update leads
+    match /leads/{docId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}
