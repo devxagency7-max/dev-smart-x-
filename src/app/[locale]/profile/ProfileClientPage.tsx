@@ -50,7 +50,7 @@ export default function ProfileClientPage({ settings }: { settings: any }) {
     setDownloading(true);
     await new Promise((r) => setTimeout(r, 1200));
     const link = document.createElement("a");
-    link.href = settings.profilePdfUrl || "/devsmartx-profile.pdf";
+    link.href = settings.companyProfilePdfUrl || settings.profilePdfUrl || "/devsmartx-profile.pdf";
     link.download = "DevSmartX-Company-Profile.pdf";
     link.click();
     setDownloading(false);
