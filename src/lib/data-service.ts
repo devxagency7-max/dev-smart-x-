@@ -212,10 +212,7 @@ const DEFAULT_TESTIMONIALS = [
   }
 ];
 
-const DEFAULT_TEAM = [
-  { id: "m1", name_en: "Dr. Tarek Hegazi", name_ar: "د. طارق حجازي", role_en: "Founder & Chief AI Officer", role_ar: "المؤسس ورئيس قطاع الذكاء الاصطناعي", photo: "/team/tarek.jpg", linkedin: "https://linkedin.com", order: 1 },
-  { id: "m2", name_en: "Eng. Amgad Mansour", name_ar: "م. أمجد منصور", role_en: "Lead Software Architect", role_ar: "كبير مهندسي البرمجيات", photo: "/team/amgad.jpg", linkedin: "https://linkedin.com", order: 2 }
-];
+const DEFAULT_TEAM: any[] = [];
 
 // --- LOCAL STORAGE PERSISTENCE ENGINE FOR MOCK MODE ---
 const getStorageItem = (key: string, fallback: any) => {
