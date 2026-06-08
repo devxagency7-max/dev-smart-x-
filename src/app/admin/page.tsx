@@ -87,11 +87,13 @@ function ImageUploadField({
   value,
   onChange,
   folder,
+  onUploadError,
 }: {
   label: string;
   value: string;
   onChange: (url: string) => void;
   folder: string;
+  onUploadError?: (msg: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -104,7 +106,7 @@ function ImageUploadField({
       onChange(url);
     } catch (error: any) {
       console.error("Upload error:", error);
-      alert(`Upload failed: ${error.message || "Unknown error"}.`);
+      onUploadError?.(`Upload failed: ${error.message || "Unknown error"}.`);
     } finally {
       setIsUploading(false);
     }
@@ -154,11 +156,13 @@ function FileUploadField({
   value,
   onChange,
   folder,
+  onUploadError,
 }: {
   label: string;
   value: string;
   onChange: (url: string) => void;
   folder: string;
+  onUploadError?: (msg: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -174,7 +178,7 @@ function FileUploadField({
       onChange(url);
     } catch (error: any) {
       console.error("Upload error:", error);
-      alert(`Upload failed: ${error.message || "Unknown error"}.`);
+      onUploadError?.(`Upload failed: ${error.message || "Unknown error"}.`);
     } finally {
       setIsUploading(false);
     }
@@ -225,6 +229,18 @@ export default function AdminDashboardPage() {
   const [authorized, setAuthorized] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  // ── Toast notification system ──────────────────────────────────────────────
+  const [toasts, setToasts] = useState<{ id: number; msg: string; type: "success" | "error" | "info" }[]>([]);
+  const showToast = (msg: string, type: "success" | "error" | "info" = "success") => {
+    const id = Date.now();
+    setToasts(prev => [...prev, { id, msg, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3500);
+  };
+
+  // ── Confirm dialog state ───────────────────────────────────────────────────
+  const [confirmState, setConfirmState] = useState<{ msg: string; onConfirm: () => void } | null>(null);
+  const askConfirm = (msg: string, onConfirm: () => void) => setConfirmState({ msg, onConfirm });
 
   // State caches
   const [leads, setLeads] = useState<any[]>([]);
@@ -452,14 +468,14 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!settings) return;
     await updateSettings(settings);
-    alert("Settings saved.");
+    showToast("Settings saved successfully ✓");
   };
 
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!config) return;
     await updateSiteConfig(config);
-    alert("Config saved.");
+    showToast("Site config saved ✓");
   };
 
   // ── PROJECT CRUD ──────────────────────────────────────────────────────────
@@ -479,9 +495,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteProject = async (id: string) => {
-    if (!confirm("Delete this project?")) return;
-    await deleteProject(id);
-    setProjects(projects.filter(p => p.id !== id));
+    askConfirm("Delete this project?", async () => {
+      await deleteProject(id);
+      setProjects(projects.filter(p => p.id !== id));
+      showToast("Project deleted.", "info");
+    });
   };
 
   const resetProjectForm = () => setProjectForm({
@@ -507,9 +525,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteService = async (id: string) => {
-    if (!confirm("Delete this service?")) return;
-    await deleteService(id);
-    setServices(services.filter(s => s.id !== id));
+    askConfirm("Delete this service?", async () => {
+      await deleteService(id);
+      setServices(services.filter(s => s.id !== id));
+      showToast("Service deleted.", "info");
+    });
   };
 
   const resetServiceForm = () => setServiceForm({
@@ -528,9 +548,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteClient = async (id: string) => {
-    if (!confirm("Delete this client?")) return;
-    await deleteClient(id);
-    setClients(clients.filter(c => c.id !== id));
+    askConfirm("Delete this client?", async () => {
+      await deleteClient(id);
+      setClients(clients.filter(c => c.id !== id));
+      showToast("Client deleted.", "info");
+    });
   };
 
   const resetClientForm = () => setClientForm({
@@ -556,9 +578,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteTestimonial = async (id: string) => {
-    if (!confirm("Delete this testimonial?")) return;
-    await deleteTestimonial(id);
-    setTestimonials(testimonials.filter(t => t.id !== id));
+    askConfirm("Delete this testimonial?", async () => {
+      await deleteTestimonial(id);
+      setTestimonials(testimonials.filter(t => t.id !== id));
+      showToast("Testimonial deleted.", "info");
+    });
   };
 
   const resetTestimonialForm = () => setTestimonialForm({
@@ -576,9 +600,11 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteMember = async (id: string) => {
-    if (!confirm("Remove this team member?")) return;
-    await deleteTeam(id);
-    setTeam(team.filter(m => m.id !== id));
+    askConfirm("Remove this team member?", async () => {
+      await deleteTeam(id);
+      setTeam(team.filter(m => m.id !== id));
+      showToast("Member removed.", "info");
+    });
   };
 
   const resetMemberForm = () => setMemberForm({
@@ -609,6 +635,46 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background-dark text-white font-dm-sans flex flex-col pt-20">
+
+      {/* ── Toast Notifications ── */}
+      <div className="fixed top-20 right-4 z-[200] flex flex-col gap-2 pointer-events-none" aria-live="polite">
+        {toasts.map(t => (
+          <div
+            key={t.id}
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-syne font-semibold shadow-2xl pointer-events-auto transition-all duration-300 animate-in slide-in-from-right ${
+              t.type === "success" ? "bg-green-500/15 border border-green-500/30 text-green-400"
+              : t.type === "error" ? "bg-red-500/15 border border-red-500/30 text-red-400"
+              : "bg-brand-cyan/15 border border-brand-cyan/30 text-brand-cyan"
+            }`}
+          >
+            <span>{t.type === "success" ? "✓" : t.type === "error" ? "✗" : "ℹ"}</span>
+            <span>{t.msg}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Confirm Dialog ── */}
+      {confirmState && (
+        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: "rgba(2,5,10,0.75)", backdropFilter: "blur(8px)" }}>
+          <div className="bg-[#0b1f3a] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl flex flex-col gap-4">
+            <p className="text-white font-syne font-semibold text-base">{confirmState.msg}</p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setConfirmState(null)}
+                className="px-4 py-2 rounded-xl border border-white/10 text-white/60 hover:text-white hover:bg-white/5 text-sm font-syne font-semibold transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => { confirmState.onConfirm(); setConfirmState(null); }}
+                className="px-4 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/25 text-sm font-syne font-semibold transition-all cursor-pointer"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Header ── */}
       <header className="fixed top-0 left-0 right-0 z-40 border-b border-white/5 bg-background-dark/95 backdrop-blur py-3 px-4 flex items-center justify-between">
