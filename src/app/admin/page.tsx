@@ -334,6 +334,7 @@ export default function AdminDashboardPage() {
   // iOS/Safari requires the permission request to happen inside a user tap,
   // so we expose this as a button instead of running it automatically.
   const [pushStatus, setPushStatus] = useState<"idle" | "loading" | "enabled" | "denied" | "unsupported">("idle");
+  const [pushError, setPushError] = useState<string>("");
 
   useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window)) {
@@ -346,8 +347,10 @@ export default function AdminDashboardPage() {
 
   const enablePushNotifications = async () => {
     if (!isFirebaseActive) return;
+    setPushError("");
     if (typeof window === "undefined" || !("Notification" in window)) {
       setPushStatus("unsupported");
+      setPushError("هذا المتصفح لا يدعم الإشعارات. على آيفون: لازم تضيف الموقع لشاشة الهوم (Add to Home Screen) وتفتحه من الأيقونة.");
       return;
     }
     setPushStatus("loading");
@@ -358,6 +361,13 @@ export default function AdminDashboardPage() {
       }
       if (permission !== "granted") {
         setPushStatus(permission === "denied" ? "denied" : "idle");
+        if (permission !== "granted") setPushError(`تم رفض إذن الإشعارات (${permission}).`);
+        return;
+      }
+
+      if (!("serviceWorker" in navigator)) {
+        setPushStatus("unsupported");
+        setPushError("المتصفح لا يدعم Service Workers، وهي مطلوبة لتفعيل الإشعارات.");
         return;
       }
 
@@ -365,10 +375,17 @@ export default function AdminDashboardPage() {
       const messaging = await getMessagingInstance();
       if (!messaging) {
         setPushStatus("unsupported");
+        setPushError("تعذّر تهيئة Firebase Messaging على هذا الجهاز/المتصفح.");
         return;
       }
 
       const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
+      if (!vapidKey) {
+        setPushStatus("idle");
+        setPushError("VAPID key غير موجود في إعدادات البيئة (NEXT_PUBLIC_FIREBASE_VAPID_KEY).");
+        return;
+      }
+
       const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: registration });
       if (token) {
         await setDoc(doc(db, "adminPushTokens", token), {
@@ -378,10 +395,12 @@ export default function AdminDashboardPage() {
         setPushStatus("enabled");
       } else {
         setPushStatus("idle");
+        setPushError("لم يتم الحصول على توكن من Firebase Messaging.");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Push registration failed:", error);
       setPushStatus("idle");
+      setPushError(`فشل التفعيل: ${error?.code || error?.message || "خطأ غير معروف"}`);
     }
   };
 
@@ -695,25 +714,35 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-1.5">
           {/* Push notification enable button — desktop only */}
           {isFirebaseActive && pushStatus !== "unsupported" && (
-            <button
-              onClick={enablePushNotifications}
-              disabled={pushStatus === "enabled" || pushStatus === "loading"}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
-                pushStatus === "enabled"
-                  ? "border-green-500/25 text-green-400 bg-green-500/10"
-                  : pushStatus === "denied"
-                  ? "border-red-500/20 text-red-400 hover:bg-red-500/10"
-                  : "border-brand-cyan/25 text-brand-cyan hover:bg-brand-cyan/10"
-              }`}
-            >
-              <Bell className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">
-                {pushStatus === "enabled" ? "الإشعارات مفعّلة"
-                  : pushStatus === "loading" ? "جاري التفعيل..."
-                  : pushStatus === "denied" ? "محظورة"
-                  : "فعّل الإشعارات"}
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={enablePushNotifications}
+                disabled={pushStatus === "enabled" || pushStatus === "loading"}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
+                  pushStatus === "enabled"
+                    ? "border-green-500/25 text-green-400 bg-green-500/10"
+                    : pushStatus === "denied"
+                    ? "border-red-500/20 text-red-400 hover:bg-red-500/10"
+                    : "border-brand-cyan/25 text-brand-cyan hover:bg-brand-cyan/10"
+                }`}
+              >
+                <Bell className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  {pushStatus === "enabled" ? "الإشعارات مفعّلة"
+                    : pushStatus === "loading" ? "جاري التفعيل..."
+                    : pushStatus === "denied" ? "محظورة"
+                    : "فعّل الإشعارات"}
+                </span>
+              </button>
+              {pushError && (
+                <div className="absolute top-full mt-2 right-0 z-50 w-64 p-3 rounded-xl bg-[#0c1622] border border-red-500/25 text-red-400 text-[11px] leading-relaxed shadow-xl">
+                  {pushError}
+                  <button onClick={() => setPushError("")} className="absolute top-1 right-1 text-white/30 hover:text-white/60 cursor-pointer">
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Bell with badge — always visible, taps open leads + request permission */}
@@ -789,7 +818,7 @@ export default function AdminDashboardPage() {
             {isFirebaseActive && pushStatus !== "unsupported" && (
               <div className="mt-4 pt-4 border-t border-white/10">
                 <button
-                  onClick={() => { enablePushNotifications(); setMobileDrawerOpen(false); }}
+                  onClick={enablePushNotifications}
                   disabled={pushStatus === "enabled" || pushStatus === "loading"}
                   className={`w-full flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
                     pushStatus === "enabled"
@@ -805,6 +834,14 @@ export default function AdminDashboardPage() {
                     : pushStatus === "denied" ? "الإشعارات محظورة"
                     : "فعّل إشعارات الموبايل"}
                 </button>
+                {pushError && (
+                  <div className="mt-2 p-3 rounded-xl bg-[#0c1622] border border-red-500/25 text-red-400 text-[11px] leading-relaxed relative">
+                    {pushError}
+                    <button onClick={() => setPushError("")} className="absolute top-1 right-1 text-white/30 hover:text-white/60 cursor-pointer">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

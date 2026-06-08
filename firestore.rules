@@ -26,7 +26,9 @@ service cloud.firestore {
     }
     match /testimonials/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      // Anyone can submit a review (public feedback form); only admins can edit/approve/delete
+      allow create: if true;
+      allow update, delete: if request.auth != null;
     }
     match /team/{docId} {
       allow read: if true;
