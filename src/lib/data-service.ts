@@ -229,6 +229,7 @@ const setStorageItem = (key: string, value: any) => {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(`devsmartx_${key}`, JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent("mock-data-update", { detail: { key } }));
   } catch (error) {
     console.error(`Error saving localStorage key: ${key}`, error);
   }

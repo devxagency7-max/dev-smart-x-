@@ -7,6 +7,7 @@ import {
   Download, MapPin, Mail, Phone, Calendar, Users,
   Cpu, Globe, ArrowRight, CheckCircle, Award
 } from "lucide-react";
+import { useRealtimeDoc } from "@/lib/useRealtimeCollection";
 
 const AI_CAPABILITIES = [
   { en: "LLMs & Retrieval-Augmented Generation (RAG)", ar: "نماذج اللغة الكبيرة وتوليد المعلومات المعززة بالاسترداد" },
@@ -41,7 +42,8 @@ const fadeUp = {
 };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
 
-export default function ProfileClientPage({ settings }: { settings: any }) {
+export default function ProfileClientPage({ settings: initialSettings }: { settings: any }) {
+  const settings = useRealtimeDoc("settings", "global", initialSettings);
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [downloading, setDownloading] = useState(false);
