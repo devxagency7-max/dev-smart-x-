@@ -698,7 +698,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={enablePushNotifications}
               disabled={pushStatus === "enabled" || pushStatus === "loading"}
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
                 pushStatus === "enabled"
                   ? "border-green-500/25 text-green-400 bg-green-500/10"
                   : pushStatus === "denied"
