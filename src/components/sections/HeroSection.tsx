@@ -5,7 +5,8 @@ import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import AICoreWrapper from "@/components/AICoreWrapper";
-import { ArrowRight, Sparkles, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Sparkles, ChevronDown, Lock } from "lucide-react";
 
 interface HeroSectionProps {
   settings: any;
@@ -129,6 +130,13 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
               >
                 DevSmartX
               </span>
+              <Link
+                href="/admin/login"
+                aria-label="Admin"
+                className="inline-flex items-center justify-center align-middle me-2 -mt-1 w-4 h-4 rounded-full text-white/10 hover:text-brand-cyan/60 transition-colors"
+              >
+                <Lock className="w-2.5 h-2.5" />
+              </Link>
               {isRtl ? "نبني" : "WE BUILD"}
             </span>
             <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl uppercase tracking-tight">
