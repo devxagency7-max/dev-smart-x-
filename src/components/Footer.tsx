@@ -1,6 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DevXLogo from "./DevXLogo";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
@@ -12,6 +14,20 @@ export default function Footer() {
   const tNav = useTranslations("Nav");
   const isRtl = locale === "ar";
   const currentYear = new Date().getFullYear();
+  const router = useRouter();
+  const secretClicks = useRef(0);
+  const secretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleSecretClick = () => {
+    secretClicks.current += 1;
+    if (secretTimer.current) clearTimeout(secretTimer.current);
+    if (secretClicks.current >= 5) {
+      secretClicks.current = 0;
+      router.push("/admin/login");
+      return;
+    }
+    secretTimer.current = setTimeout(() => { secretClicks.current = 0; }, 1500);
+  };
 
   const navLinks = [
     { label: tNav("about"),      anchor: "about"     },
@@ -178,7 +194,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-dm-sans text-xs text-white/30">
-            &copy; {currentYear} DevSmartX. {isRtl ? "جميع الحقوق محفوظة." : "All rights reserved."}
+            &copy; {currentYear} <span onClick={handleSecretClick} className="cursor-default select-none">DevSmartX</span>. {isRtl ? "جميع الحقوق محفوظة." : "All rights reserved."}
           </p>
 
           <div className="flex items-center gap-1 font-dm-sans text-xs text-white/20">
