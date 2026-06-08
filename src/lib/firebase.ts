@@ -2,6 +2,7 @@ import { initializeApp, getApps, getApp, type FirebaseOptions } from "firebase/a
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
+import { isSupported, getMessaging, type Messaging } from "firebase/messaging";
 
 export const firebaseConfig: FirebaseOptions = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -24,7 +25,7 @@ export const isFirebaseConfigured =
   !!firebaseConfig.messagingSenderId &&
   !!firebaseConfig.appId;
 
-let app;
+let app: any;
 let db: any = null;
 let auth: any = null;
 let storage: any = null;
@@ -42,4 +43,14 @@ if (isFirebaseConfigured) {
 
 export { db, auth, storage };
 export const isFirebaseActive = !!(db && auth);
+
+let messagingPromise: Promise<Messaging | null> | null = null;
+export function getMessagingInstance(): Promise<Messaging | null> {
+  if (!isFirebaseActive || typeof window === "undefined") return Promise.resolve(null);
+  if (!messagingPromise) {
+    messagingPromise = isSupported().then((supported) => (supported ? getMessaging(app) : null));
+  }
+  return messagingPromise;
+}
+
 export default app;

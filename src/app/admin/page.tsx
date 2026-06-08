@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, storage, isFirebaseActive } from "@/lib/firebase";
+import { getToken } from "firebase/messaging";
+import { doc, setDoc } from "firebase/firestore";
+import { auth, db, storage, getMessagingInstance, isFirebaseActive } from "@/lib/firebase";
 import {
   getSettings, updateSettings,
   getSiteConfig, updateSiteConfig,
@@ -293,7 +295,62 @@ export default function AdminDashboardPage() {
     load();
   }, [authorized]);
 
-  // Real-time notifications for new leads & reviews
+  // Real push notifications (works even when the admin tab/app is closed).
+  // iOS/Safari requires the permission request to happen inside a user tap,
+  // so we expose this as a button instead of running it automatically.
+  const [pushStatus, setPushStatus] = useState<"idle" | "loading" | "enabled" | "denied" | "unsupported">("idle");
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPushStatus("unsupported");
+      return;
+    }
+    if (Notification.permission === "granted") setPushStatus("enabled");
+    else if (Notification.permission === "denied") setPushStatus("denied");
+  }, []);
+
+  const enablePushNotifications = async () => {
+    if (!isFirebaseActive) return;
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPushStatus("unsupported");
+      return;
+    }
+    setPushStatus("loading");
+    try {
+      let permission = Notification.permission;
+      if (permission === "default") {
+        permission = await Notification.requestPermission();
+      }
+      if (permission !== "granted") {
+        setPushStatus(permission === "denied" ? "denied" : "idle");
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      const messaging = await getMessagingInstance();
+      if (!messaging) {
+        setPushStatus("unsupported");
+        return;
+      }
+
+      const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
+      const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: registration });
+      if (token) {
+        await setDoc(doc(db, "adminPushTokens", token), {
+          createdAt: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+        });
+        setPushStatus("enabled");
+      } else {
+        setPushStatus("idle");
+      }
+    } catch (error) {
+      console.error("Push registration failed:", error);
+      setPushStatus("idle");
+    }
+  };
+
+  // Real-time in-tab notifications for new leads & reviews (instant while the tab is open)
   useEffect(() => {
     if (!authorized || !isFirebaseActive) return;
 
@@ -512,13 +569,39 @@ export default function AdminDashboardPage() {
             {isFirebaseActive ? "Live Mode" : "Mock Mode"}
           </span>
         </div>
-        <button
-          onClick={handleLogout}
+        <div className="flex items-center gap-2">
+          {isFirebaseActive && pushStatus !== "unsupported" && (
+            <button
+              onClick={enablePushNotifications}
+              disabled={pushStatus === "enabled" || pushStatus === "loading"}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
+                pushStatus === "enabled"
+                  ? "border-green-500/25 text-green-400 bg-green-500/10"
+                  : pushStatus === "denied"
+                  ? "border-red-500/20 text-red-400 hover:bg-red-500/10"
+                  : "border-brand-cyan/25 text-brand-cyan hover:bg-brand-cyan/10"
+              }`}
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>
+                {pushStatus === "enabled"
+                  ? "الإشعارات مفعّلة"
+                  : pushStatus === "loading"
+                  ? "جاري التفعيل..."
+                  : pushStatus === "denied"
+                  ? "الإشعارات محظورة (فعّلها من إعدادات المتصفح)"
+                  : "فعّل إشعارات الموبايل"}
+              </span>
+            </button>
+          )}
+          <button
+            onClick={handleLogout}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold font-syne transition-colors cursor-pointer"
         >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Exit Console</span>
-        </button>
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Exit Console</span>
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-7xl mx-auto w-full p-6 gap-6">

@@ -498,6 +498,7 @@ export const createTestimonial = async (data: any) => {
   };
   if (isFirebaseActive) {
     await setDoc(doc(db, "testimonials", id), entry);
+    notifyAdmin("New Review Submitted", `${entry.author || "Someone"} left a review pending approval`, "/admin?tab=testimonials");
   } else {
     const list = getStorageItem("testimonials", DEFAULT_TESTIMONIALS);
     list.push(entry);
@@ -591,12 +592,22 @@ export const createLead = async (data: any) => {
 
   if (isFirebaseActive) {
     await setDoc(doc(db, "leads", lead.id), lead);
+    notifyAdmin("New Project Request", `${lead.name || "Someone"} sent a project inquiry`, "/admin?tab=leads");
   } else {
     const list = getStorageItem("leads", []);
     list.unshift(lead);
     setStorageItem("leads", list);
   }
   return lead;
+};
+
+const notifyAdmin = (title: string, body: string, url?: string) => {
+  if (typeof window === "undefined") return;
+  fetch("/api/notify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, body, url }),
+  }).catch((e) => console.error("Push notify failed:", e));
 };
 
 export const markLeadAsRead = async (id: string) => {
