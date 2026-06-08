@@ -615,10 +615,10 @@ export default function AdminDashboardPage() {
             </button>
           )}
 
-          {/* Quick Notifications Button for Mobile */}
+          {/* Quick Notifications Button */}
           <button
             onClick={() => setActiveTab("leads")}
-            className="lg:hidden relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer shrink-0"
+            className="relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer shrink-0"
             title="Open Leads / Notifications"
           >
             <Bell className="w-4 h-4 text-brand-cyan" />
