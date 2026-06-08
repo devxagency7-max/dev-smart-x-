@@ -112,6 +112,19 @@ export default async function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary" />
+        <meta property="og:site_name" content="Dev SmartX" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "name": "Dev SmartX",
+              "alternateName": "DevSmartX",
+              "url": "https://www.devsmartx.com/"
+            })
+          }}
+        />
         {/* Google Search Console verification */}
         {gscId && gscId !== "your-google-search-console-verification-key" && (
           <meta name="google-site-verification" content={gscId} />
