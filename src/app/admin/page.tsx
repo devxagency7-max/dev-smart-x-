@@ -21,7 +21,8 @@ import {
 import {
   Cpu, LogOut, Terminal, Users, Database, Layout,
   Settings as SettingsIcon, Bell, CheckCircle, Trash2, Plus, Edit3, Save, X,
-  Globe, Phone, Upload, Image as ImageIcon, Link2, Mail, MessageCircle, FileText
+  Globe, Phone, Upload, Image as ImageIcon, Link2, Mail, MessageCircle, FileText,
+  Menu
 } from "lucide-react";
 
 type AdminTab = "overview" | "leads" | "settings" | "config" | "projects" | "services" | "clients" | "testimonials" | "team";
@@ -223,6 +224,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   // State caches
   const [leads, setLeads] = useState<any[]>([]);
@@ -603,22 +605,34 @@ export default function AdminDashboardPage() {
     { id: "team",     label: "Our Team",         icon: Users },
   ];
 
+  const unreadCount = leads.filter(l => !l.read).length;
+
   return (
     <div className="min-h-screen bg-background-dark text-white font-dm-sans flex flex-col pt-20">
-      <header className="border-b border-white/5 bg-background-dark/85 backdrop-blur py-4 px-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+
+      {/* ── Header ── */}
+      <header className="fixed top-0 left-0 right-0 z-40 border-b border-white/5 bg-background-dark/95 backdrop-blur py-3 px-4 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setMobileDrawerOpen(true)}
+            className="lg:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
           <Cpu className="w-5 h-5 text-brand-cyan" />
-          <h1 className="font-syne font-bold text-sm sm:text-lg tracking-wider">DEVSMARTX ADMIN CONSOLE</h1>
-          <span className="px-2 py-0.5 rounded bg-brand-cyan/10 border border-brand-cyan/25 text-brand-cyan text-[10px] uppercase font-mono hidden sm:inline-block">
-            {isFirebaseActive ? "Live Mode" : "Mock Mode"}
+          <h1 className="font-syne font-bold text-sm sm:text-base tracking-wider">DEVSMARTX ADMIN</h1>
+          <span className="px-2 py-0.5 rounded bg-brand-cyan/10 border border-brand-cyan/25 text-brand-cyan text-[9px] uppercase font-mono hidden sm:inline-block">
+            {isFirebaseActive ? "Live" : "Mock"}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          {/* Push notification enable button — desktop only */}
           {isFirebaseActive && pushStatus !== "unsupported" && (
             <button
               onClick={enablePushNotifications}
               disabled={pushStatus === "enabled" || pushStatus === "loading"}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
+              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
                 pushStatus === "enabled"
                   ? "border-green-500/25 text-green-400 bg-green-500/10"
                   : pushStatus === "denied"
@@ -628,45 +642,114 @@ export default function AdminDashboardPage() {
             >
               <Bell className="w-3.5 h-3.5" />
               <span className="hidden md:inline">
-                {pushStatus === "enabled"
-                  ? "الإشعارات مفعّلة"
-                  : pushStatus === "loading"
-                  ? "جاري التفعيل..."
-                  : pushStatus === "denied"
-                  ? "الإشعارات محظورة (فعّلها من إعدادات المتصفح)"
-                  : "فعّل إشعارات الموبايل"}
+                {pushStatus === "enabled" ? "الإشعارات مفعّلة"
+                  : pushStatus === "loading" ? "جاري التفعيل..."
+                  : pushStatus === "denied" ? "محظورة"
+                  : "فعّل الإشعارات"}
               </span>
             </button>
           )}
 
-          {/* Quick Notifications Button */}
+          {/* Bell with badge — always visible, taps open leads + request permission */}
           <button
             onClick={handleHeaderBellClick}
-            className="relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer shrink-0"
-            title="Open Leads / Notifications"
+            className="relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer"
+            title="Leads & Notifications"
           >
-            <Bell className="w-4 h-4 text-brand-cyan" />
-            {leads.filter(l => !l.read).length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[9px] text-white flex items-center justify-center font-bold font-mono animate-pulse">
-                {leads.filter(l => !l.read).length}
+            <Bell className={`w-4 h-4 ${unreadCount > 0 ? "text-brand-cyan" : "text-white/50"}`} />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-0.5 rounded-full bg-red-500 text-[9px] text-white flex items-center justify-center font-bold font-mono animate-pulse">
+                {unreadCount}
               </span>
             )}
           </button>
 
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold font-syne transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold font-syne transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Exit Console</span>
+            <span className="hidden sm:inline">Exit</span>
           </button>
         </div>
       </header>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-7xl mx-auto w-full p-6 gap-6">
+      {/* ── Mobile Drawer Overlay ── */}
+      {mobileDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          onClick={() => setMobileDrawerOpen(false)}
+        >
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div
+            className="absolute top-0 left-0 bottom-0 w-72 bg-[#070f1c] border-r border-white/10 flex flex-col p-4 pt-6 gap-1 overflow-y-auto"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-brand-cyan" />
+                <span className="font-syne font-bold text-sm text-white">ADMIN CONSOLE</span>
+              </div>
+              <button onClick={() => setMobileDrawerOpen(false)} className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-all cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {sidebarTabs.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => { setActiveTab(tab.id as AdminTab); setMobileDrawerOpen(false); }}
+                  className={`flex items-center justify-between w-full px-4 py-3 rounded-xl text-sm font-semibold font-syne transition-all cursor-pointer ${
+                    activeTab === tab.id
+                      ? "bg-brand-cyan text-brand-navy shadow-[0_0_12px_rgba(0,212,255,0.2)]"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </div>
+                  {!!tab.badge && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-[10px] text-white font-mono">
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
 
-        {/* Sidebar */}
-        <aside className="lg:col-span-3 flex flex-col gap-2">
+            {/* Push notification button inside drawer */}
+            {isFirebaseActive && pushStatus !== "unsupported" && (
+              <div className="mt-4 pt-4 border-t border-white/10">
+                <button
+                  onClick={() => { enablePushNotifications(); setMobileDrawerOpen(false); }}
+                  disabled={pushStatus === "enabled" || pushStatus === "loading"}
+                  className={`w-full flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-semibold font-syne transition-colors cursor-pointer disabled:cursor-default ${
+                    pushStatus === "enabled"
+                      ? "border-green-500/25 text-green-400 bg-green-500/10"
+                      : pushStatus === "denied"
+                      ? "border-red-500/20 text-red-400"
+                      : "border-brand-cyan/25 text-brand-cyan hover:bg-brand-cyan/10"
+                  }`}
+                >
+                  <Bell className="w-4 h-4" />
+                  {pushStatus === "enabled" ? "الإشعارات مفعّلة ✓"
+                    : pushStatus === "loading" ? "جاري التفعيل..."
+                    : pushStatus === "denied" ? "الإشعارات محظورة"
+                    : "فعّل إشعارات الموبايل"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Main Layout ── */}
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-7xl mx-auto w-full px-4 py-4 lg:p-6 gap-6 pb-24 lg:pb-6">
+
+        {/* Desktop Sidebar — hidden on mobile */}
+        <aside className="hidden lg:flex lg:col-span-3 flex-col gap-2">
           {sidebarTabs.map(tab => {
             const Icon = tab.icon;
             return (
@@ -1544,6 +1627,47 @@ export default function AdminDashboardPage() {
 
         </main>
       </div>
+
+      {/* ── Mobile Bottom Navigation Bar ── */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070f1c]/95 backdrop-blur border-t border-white/10 flex items-center justify-around px-2 py-2 safe-area-inset-bottom">
+        {[
+          { id: "overview",      icon: Terminal,     label: "Home"        },
+          { id: "leads",         icon: Bell,         label: "Leads",  badge: unreadCount },
+          { id: "projects",      icon: Database,     label: "Projects"    },
+          { id: "settings",      icon: SettingsIcon, label: "Settings"    },
+          { id: "more",          icon: Menu,         label: "More"        },
+        ].map(item => {
+          const Icon = item.icon;
+          const isActive = item.id === "more" ? false : activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => {
+                if (item.id === "more") { setMobileDrawerOpen(true); }
+                else { setActiveTab(item.id as AdminTab); }
+              }}
+              className={`relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all cursor-pointer min-w-[52px] ${
+                isActive ? "text-brand-cyan" : "text-white/40 hover:text-white/70"
+              }`}
+            >
+              {isActive && (
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-brand-cyan" />
+              )}
+              <div className="relative">
+                <Icon className="w-5 h-5" />
+                {item.badge != null && item.badge > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-red-500 text-[8px] text-white flex items-center justify-center font-bold font-mono animate-pulse">
+                    {item.badge}
+                  </span>
+                )}
+              </div>
+              <span className={`text-[10px] font-syne font-semibold ${isActive ? "text-brand-cyan" : ""}`}>
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
