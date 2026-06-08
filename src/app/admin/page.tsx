@@ -39,20 +39,6 @@ function fileToBase64(file: File): Promise<string> {
 
 // ── Reusable image upload field ────────────────────────────────────────────
 async function uploadCmsImage(file: File, folder: string) {
-  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-  
-  // PDFs should NEVER go to Cloudinary because Cloudinary restricts PDF delivery by default (returning 401)
-  if (isPdf) {
-    if (storage) {
-      try {
-        return await uploadCmsFileToFirebase(file, folder);
-      } catch (e: any) {
-        console.warn("Firebase upload for PDF failed, falling back to base64:", e);
-      }
-    }
-    return fileToBase64(file);
-  }
-
   // If it's a large file (e.g., > 3MB), go directly to Firebase Storage to bypass Next.js server limits (4.5MB)
   const isLarge = file.size > 3 * 1024 * 1024;
   if (isLarge && storage) {
