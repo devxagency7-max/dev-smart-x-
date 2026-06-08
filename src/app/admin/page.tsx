@@ -400,7 +400,8 @@ export default function AdminDashboardPage() {
     } catch (error: any) {
       console.error("Push registration failed:", error);
       setPushStatus("idle");
-      setPushError(`فشل التفعيل: ${error?.code || error?.message || "خطأ غير معروف"}`);
+      const detail = [error?.name, error?.code, error?.message].filter(Boolean).join(" — ");
+      setPushError(`فشل التفعيل: ${detail || JSON.stringify(error) || "خطأ غير معروف"}`);
     }
   };
 
