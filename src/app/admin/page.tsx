@@ -892,7 +892,60 @@ export default function AdminDashboardPage() {
           {activeTab === "leads" && (
             <div className="glass-panel p-8 rounded-3xl flex flex-col gap-6 w-full overflow-hidden">
               <h3 className="font-syne font-bold text-lg text-white uppercase">Leads Inbox</h3>
-              <div className="w-full overflow-x-auto">
+
+              {/* Mobile card list */}
+              <div className="flex flex-col gap-3 lg:hidden">
+                {leads.map(lead => (
+                  <div key={lead.id} className={`rounded-2xl border border-white/10 p-4 flex flex-col gap-2 ${!lead.read ? "bg-brand-cyan/[0.03]" : "bg-white/[0.01]"}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-semibold text-white text-sm">{lead.name}</span>
+                        <span className="text-[10px] text-white/40">{lead.email}</span>
+                      </div>
+                      {!lead.read ? (
+                        <button onClick={() => handleMarkLead(lead.id)}
+                          className="shrink-0 px-2.5 py-1 rounded bg-brand-cyan/10 border border-brand-cyan/25 text-brand-cyan hover:bg-brand-cyan hover:text-brand-navy transition-all font-syne font-bold text-[10px] cursor-pointer">
+                          Mark Read
+                        </button>
+                      ) : (
+                        <span className="shrink-0 text-white/30 flex items-center gap-1 font-mono text-[10px]">
+                          <CheckCircle className="w-3.5 h-3.5 text-brand-cyan" /><span>Read</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div><span className="text-white/40">Company</span><div className="text-white/70">{lead.company || "—"}</div></div>
+                      <div><span className="text-white/40">Interest</span><div className="text-brand-cyan font-mono">{lead.service || "—"}</div></div>
+                    </div>
+                    {lead.message && (
+                      <div className="text-xs">
+                        <span className="text-white/40">Message</span>
+                        <div className="text-white/50 mt-0.5">{lead.message}</div>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 pt-1">
+                      {lead.email && (
+                        <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(lead.email)}`} target="_blank" rel="noopener noreferrer" title={lead.email}
+                          className="p-1.5 rounded-full bg-brand-blue/10 border border-brand-blue/25 text-brand-blue hover:bg-brand-blue hover:text-brand-navy transition-all">
+                          <Mail className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {lead.phone && (
+                        <a href={`https://wa.me/${lead.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" title={lead.phone}
+                          className="p-1.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-500 hover:bg-green-500 hover:text-brand-navy transition-all">
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {leads.length === 0 && (
+                  <div className="py-8 text-center text-white/30 font-mono text-xs">NO LEADS DETECTED.</div>
+                )}
+              </div>
+
+              {/* Desktop table */}
+              <div className="w-full overflow-x-auto hidden lg:block">
                 <table className="w-full text-start border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-white/10 text-white/40 uppercase font-syne font-bold">
