@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { collection, onSnapshot, query } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getToken } from "firebase/messaging";
 import { doc, setDoc } from "firebase/firestore";
@@ -365,7 +365,7 @@ export default function AdminDashboardPage() {
     };
 
     let firstLeads = true;
-    const unsubLeads = onSnapshot(query(collection(db, "leads")), (snap) => {
+    const unsubLeads = onSnapshot(query(collection(db, "leads"), orderBy("createdAt", "desc")), (snap) => {
       setLeads(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       if (firstLeads) { firstLeads = false; return; }
       snap.docChanges().forEach((change) => {
@@ -390,6 +390,25 @@ export default function AdminDashboardPage() {
     });
 
     return () => { unsubLeads(); unsubTestimonials(); };
+  }, [authorized]);
+
+  // Real-time synchronization for Mock Mode (localStorage)
+  useEffect(() => {
+    if (!authorized || isFirebaseActive) return;
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "devsmartx_leads") {
+        try {
+          const mockLeads = JSON.parse(e.newValue || "[]");
+          setLeads(mockLeads);
+        } catch (err) {
+          console.error("Failed to parse mock leads on storage update", err);
+        }
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, [authorized]);
 
   const handleLogout = async () => {
@@ -565,8 +584,8 @@ export default function AdminDashboardPage() {
       <header className="border-b border-white/5 bg-background-dark/85 backdrop-blur py-4 px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Cpu className="w-5 h-5 text-brand-cyan" />
-          <h1 className="font-syne font-bold text-lg tracking-wider">DEVSMARTX ADMIN CONSOLE</h1>
-          <span className="px-2 py-0.5 rounded bg-brand-cyan/10 border border-brand-cyan/25 text-brand-cyan text-[10px] uppercase font-mono">
+          <h1 className="font-syne font-bold text-sm sm:text-lg tracking-wider">DEVSMARTX ADMIN CONSOLE</h1>
+          <span className="px-2 py-0.5 rounded bg-brand-cyan/10 border border-brand-cyan/25 text-brand-cyan text-[10px] uppercase font-mono hidden sm:inline-block">
             {isFirebaseActive ? "Live Mode" : "Mock Mode"}
           </span>
         </div>
@@ -584,7 +603,7 @@ export default function AdminDashboardPage() {
               }`}
             >
               <Bell className="w-3.5 h-3.5" />
-              <span>
+              <span className="hidden md:inline">
                 {pushStatus === "enabled"
                   ? "الإشعارات مفعّلة"
                   : pushStatus === "loading"
@@ -595,12 +614,27 @@ export default function AdminDashboardPage() {
               </span>
             </button>
           )}
+
+          {/* Quick Notifications Button for Mobile */}
+          <button
+            onClick={() => setActiveTab("leads")}
+            className="lg:hidden relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer shrink-0"
+            title="Open Leads / Notifications"
+          >
+            <Bell className="w-4 h-4 text-brand-cyan" />
+            {leads.filter(l => !l.read).length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[9px] text-white flex items-center justify-center font-bold font-mono animate-pulse">
+                {leads.filter(l => !l.read).length}
+              </span>
+            )}
+          </button>
+
           <button
             onClick={handleLogout}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold font-syne transition-colors cursor-pointer"
-        >
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-semibold font-syne transition-colors cursor-pointer"
+          >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Exit Console</span>
+            <span className="hidden sm:inline">Exit Console</span>
           </button>
         </div>
       </header>
