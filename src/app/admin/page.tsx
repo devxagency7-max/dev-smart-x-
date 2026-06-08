@@ -38,21 +38,38 @@ function fileToBase64(file: File): Promise<string> {
 
 // ── Reusable image upload field ────────────────────────────────────────────
 async function uploadCmsImage(file: File, folder: string) {
+  // If it's a PDF or is a large file (e.g., > 3MB), go directly to Firebase Storage to bypass Next.js server limits (4.5MB)
+  const isLargeOrPdf = file.type === "application/pdf" || file.size > 3 * 1024 * 1024;
+  if (isLargeOrPdf && storage) {
+    try {
+      return await uploadCmsFileToFirebase(file, folder);
+    } catch (e: any) {
+      console.warn("Direct Firebase upload failed, trying server upload:", e);
+    }
+  }
+
   const formData = new FormData();
   formData.append("file", file);
   formData.append("folder", folder);
 
-  const res = await fetch("/api/upload", { method: "POST", body: formData });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 503) {
-      if (storage) return uploadCmsFileToFirebase(file, folder);
-      return fileToBase64(file);
+  try {
+    const res = await fetch("/api/upload", { method: "POST", body: formData });
+    if (res.ok) {
+      const { url } = await res.json();
+      return url as string;
     }
-    throw new Error(data.error || "Upload failed");
+    
+    const data = await res.json().catch(() => ({}));
+    console.warn("Server upload failed, using Firebase storage fallback:", data.error || res.statusText);
+  } catch (error) {
+    console.warn("Server upload request failed, using Firebase storage fallback:", error);
   }
-  const { url } = await res.json();
-  return url as string;
+
+  // Fallback to Firebase Storage if active
+  if (storage) {
+    return uploadCmsFileToFirebase(file, folder);
+  }
+  return fileToBase64(file);
 }
 
 // ── Fallback: upload directly to Firebase Storage (for large files like PDFs) ──
@@ -350,6 +367,13 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleHeaderBellClick = async () => {
+    setActiveTab("leads");
+    if (isFirebaseActive && pushStatus !== "enabled" && pushStatus !== "unsupported") {
+      await enablePushNotifications();
+    }
+  };
+
   // Real-time in-tab notifications for new leads & reviews (instant while the tab is open)
   useEffect(() => {
     if (!authorized || !isFirebaseActive) return;
@@ -617,7 +641,7 @@ export default function AdminDashboardPage() {
 
           {/* Quick Notifications Button */}
           <button
-            onClick={() => setActiveTab("leads")}
+            onClick={handleHeaderBellClick}
             className="relative p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-cyan/30 text-white transition-all flex items-center justify-center cursor-pointer shrink-0"
             title="Open Leads / Notifications"
           >
