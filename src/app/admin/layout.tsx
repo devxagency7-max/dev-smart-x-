@@ -30,6 +30,13 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${syne.variable} ${dmSans.variable}`}>
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="DevSmartX Admin" />
+        <link rel="apple-touch-icon" href="/logo-circle.png" />
+      </head>
       <body className="bg-background-dark min-h-screen text-white antialiased">
         {children}
       </body>

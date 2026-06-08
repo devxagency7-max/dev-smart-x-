@@ -3,6 +3,7 @@
   "short_name": "DevSmartX",
   "description": "AI & Software Engineering company in Cairo, Egypt — building AI systems, enterprise platforms, automation, and digital transformation solutions.",
   "start_url": "/en",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#02050A",
   "theme_color": "#0A1A33",
