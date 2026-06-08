@@ -366,6 +366,7 @@ export default function AdminDashboardPage() {
 
     let firstLeads = true;
     const unsubLeads = onSnapshot(query(collection(db, "leads")), (snap) => {
+      setLeads(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       if (firstLeads) { firstLeads = false; return; }
       snap.docChanges().forEach((change) => {
         if (change.type === "added") {
