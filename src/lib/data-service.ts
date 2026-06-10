@@ -49,7 +49,7 @@ const DEFAULT_SETTINGS = {
   seo: {
     defaultTitle: "DevSmartX — Intelligent AI & Software Engineering",
     defaultDescription: "High-end AI solutions, enterprise software engineering, and robotic automation based in Cairo, Egypt.",
-    ogImage: "/og-image.jpg"
+    ogImage: "/og-image.jpeg"
   }
 };
 
