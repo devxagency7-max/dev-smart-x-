@@ -47,8 +47,9 @@ const DEFAULT_SETTINGS = {
     support: "24/7"
   },
   seo: {
-    defaultTitle: "DevSmartX — Intelligent AI & Software Engineering",
-    defaultDescription: "High-end AI solutions, enterprise software engineering, and robotic automation based in Cairo, Egypt.",
+    defaultTitle: "DevSmartX — شركة برمجة وذكاء اصطناعي في مصر | AI & Software Company Egypt",
+    defaultDescription: "DevSmartX — شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي، تطوير البرمجيات، وأتمتة الأعمال. Egyptian software company building AI systems, enterprise platforms, and automation solutions in Cairo, Egypt.",
+    keywords: "شركة برمجة مصرية, شركة ذكاء اصطناعي مصر, برمجة تطبيقات مصر, تطوير برمجيات القاهرة, ذكاء اصطناعي مصر, DevSmartX, software company Egypt, AI company Egypt, software development Egypt, Cairo software company, enterprise software Egypt, AI solutions Egypt, custom software Egypt, digital transformation Egypt, برمجة مواقع مصر, تطبيقات الذكاء الاصطناعي",
     ogImage: "/og-image.jpeg"
   }
 };

@@ -45,10 +45,16 @@ export async function generateMetadata({
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://devsmartx.com"),
     title,
     description,
+    keywords: settings.seo.keywords,
     icons: {
-      icon: "/logo-circle.png",
-      shortcut: "/logo-circle.png",
-      apple: "/logo-circle.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon1.png", type: "image/png" },
+      ],
+      apple: "/apple-icon.png",
+    },
+    other: {
+      "apple-mobile-web-app-title": "Dev SmartX",
     },
     alternates: {
       canonical,
@@ -217,21 +223,52 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "LocalBusiness",
+              "@type": ["LocalBusiness", "ProfessionalService"],
               "name": "DevSmartX",
-              "alternateName": ["Dev Smart X", "DevSmart", "DevX", "ديف سمارت اكس"],
+              "alternateName": ["Dev Smart X", "DevSmart", "DevX", "ديف سمارت اكس", "شركة ديف سمارت اكس", "شركة برمجة مصرية"],
               "image": "https://devsmartx.com/logo.png",
               "url": "https://devsmartx.com",
               "telephone": "+201107130093",
+              "email": "info@devsmartx.com",
               "priceRange": "$$",
+              "currenciesAccepted": "EGP, USD",
+              "paymentAccepted": "Bank Transfer, Cash",
               "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "Technology Village",
+                "streetAddress": "Building 42, Technology Village",
                 "addressLocality": "Cairo",
+                "addressRegion": "Cairo",
                 "addressCountry": "EG"
               },
-              "areaServed": ["Egypt", "MENA"],
-              "description": "AI & Software Engineering company in Cairo, Egypt — building AI systems, enterprise platforms, automation solutions, SaaS products, and mobile apps."
+              "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": "30.0444",
+                "longitude": "31.2357"
+              },
+              "areaServed": [
+                { "@type": "Country", "name": "Egypt" },
+                { "@type": "Country", "name": "Saudi Arabia" },
+                { "@type": "Country", "name": "UAE" },
+                { "@type": "AdministrativeArea", "name": "MENA" }
+              ],
+              "description": "شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي وتطوير البرمجيات. Egyptian software company building AI systems, enterprise platforms, automation solutions, SaaS products, and mobile apps in Cairo, Egypt.",
+              "knowsAbout": [
+                "Artificial Intelligence", "Machine Learning", "Software Development",
+                "Enterprise Software", "Digital Transformation", "AI Automation",
+                "Computer Vision", "Natural Language Processing", "ERP Systems",
+                "برمجة", "ذكاء اصطناعي", "تحول رقمي"
+              ],
+              "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": "AI & Software Services",
+                "itemListElement": [
+                  { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI Agents & Assistants", "name_ar": "وكلاء الذكاء الاصطناعي" } },
+                  { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Software Development", "name_ar": "تطوير البرمجيات المخصصة" } },
+                  { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Enterprise ERP Systems", "name_ar": "أنظمة ERP المؤسسية" } },
+                  { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Computer Vision Systems", "name_ar": "أنظمة الرؤية الحاسوبية" } },
+                  { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Digital Transformation", "name_ar": "التحول الرقمي" } }
+                ]
+              }
             })
           }}
         />
