@@ -39,38 +39,18 @@ function fileToBase64(file: File): Promise<string> {
 
 // ── Reusable image upload field ────────────────────────────────────────────
 async function uploadCmsImage(file: File, folder: string) {
-  // If it's a large file (e.g., > 3MB), go directly to Firebase Storage to bypass Next.js server limits (4.5MB)
-  const isLarge = file.size > 3 * 1024 * 1024;
-  if (isLarge && storage) {
-    try {
-      return await uploadCmsFileToFirebase(file, folder);
-    } catch (e: any) {
-      console.warn("Direct Firebase upload failed, trying server upload:", e);
-    }
-  }
-
   const formData = new FormData();
   formData.append("file", file);
   formData.append("folder", folder);
 
-  try {
-    const res = await fetch("/api/upload", { method: "POST", body: formData });
-    if (res.ok) {
-      const { url } = await res.json();
-      return url as string;
-    }
-    
-    const data = await res.json().catch(() => ({}));
-    console.warn("Server upload failed, using Firebase storage fallback:", data.error || res.statusText);
-  } catch (error) {
-    console.warn("Server upload request failed, using Firebase storage fallback:", error);
+  const res = await fetch("/api/upload", { method: "POST", body: formData });
+  if (res.ok) {
+    const { url } = await res.json();
+    return url as string;
   }
 
-  // Fallback to Firebase Storage if active
-  if (storage) {
-    return uploadCmsFileToFirebase(file, folder);
-  }
-  return fileToBase64(file);
+  const data = await res.json().catch(() => ({}));
+  throw new Error(data.error || "Upload failed");
 }
 
 // ── Fallback: upload directly to Firebase Storage (for large files like PDFs) ──
