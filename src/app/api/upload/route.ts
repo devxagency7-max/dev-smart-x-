@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 
+export const config = {
+  api: { bodyParser: { sizeLimit: "20mb" } },
+};
+
 export async function POST(req: NextRequest) {
   if (!isCloudinaryConfigured) {
     return NextResponse.json({ error: "Cloudinary is not configured" }, { status: 503 });
