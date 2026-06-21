@@ -19,7 +19,7 @@ const DEFAULT_SETTINGS = {
   phone: "+20 110 713 0093",
   whatsapp: "201107130093",
   address: "Building 42, Technology Village, Cairo, Egypt",
-  companyProfilePdfUrl: "",
+  companyProfilePdfUrl: "https://res.cloudinary.com/dlwqxcsle/image/upload/v1782071738/DevSmartX_Company_Profile-_u2oagx.pdf",
   socialLinks: {
     linkedin: "https://linkedin.com/company/devsmartx",
     twitter: "https://twitter.com/devsmartx",
