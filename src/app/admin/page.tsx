@@ -37,29 +37,29 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-// ── Reusable image upload field ────────────────────────────────────────────
+const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dlwqxcsle";
+const CLOUDINARY_UPLOAD_PRESET = "qg2yvozx";
+
+// ── Direct browser-to-Cloudinary upload (bypasses Vercel 4.5MB limit) ──
 async function uploadCmsImage(file: File, folder: string) {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append("folder", folder);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("folder", `cms/${folder}`);
 
-  const res = await fetch("/api/upload", { method: "POST", body: formData });
-  if (res.ok) {
-    const { url } = await res.json();
-    return url as string;
+  const resourceType = file.type === "application/pdf" ? "raw" : "image";
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`,
+    { method: "POST", body: formData }
+  );
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || "Upload failed");
   }
 
-  const data = await res.json().catch(() => ({}));
-  throw new Error(data.error || "Upload failed");
-}
-
-// ── Fallback: upload directly to Firebase Storage (for large files like PDFs) ──
-async function uploadCmsFileToFirebase(file: File, folder: string) {
-  const safeFolder = folder.replace(/[^a-z0-9_-]/gi, "-").toLowerCase();
-  const safeName = file.name.replace(/[^a-z0-9._-]/gi, "-").toLowerCase();
-  const storageRef = ref(storage, `cms/${safeFolder}/${Date.now()}-${safeName}`);
-  await uploadBytes(storageRef, file, { contentType: file.type || "application/octet-stream" });
-  return getDownloadURL(storageRef);
+  const data = await res.json();
+  return data.secure_url as string;
 }
 
 function ImageUploadField({
