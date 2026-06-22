@@ -9,7 +9,9 @@ interface BlogPostPageProps {
 }
 
 export async function generateStaticParams() {
-  return BLOG_POSTS.map(p => ({ slug: p.slug }));
+  return ["en", "ar"].flatMap(locale =>
+    BLOG_POSTS.map(p => ({ locale, slug: p.slug }))
+  );
 }
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
