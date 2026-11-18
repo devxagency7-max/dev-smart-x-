@@ -341,7 +341,7 @@ export default function ContactClientPage({ settings }: { settings: any }) {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="DevSmartX Location — Cairo, Egypt"
+                title="DevSmartX Location — Cairo & Beni Suef, Egypt"
               />
             </div>
           </motion.div>

@@ -387,7 +387,7 @@ The best AI partners start with your business problem, not the technology. They'
 
 **What DevSmartX brings**
 
-As an AI software company based in Cairo, Egypt, DevSmartX combines deep technical expertise — in LLMs, RAG systems, computer vision, and automation — with a clear focus on measurable business impact. We build systems that work in the real world, not just in demos.
+As an AI software company based in Cairo and Beni Suef, Egypt, DevSmartX combines deep technical expertise — in LLMs, RAG systems, computer vision, and automation — with a clear focus on measurable business impact. We build systems that work in the real world, not just in demos.
 
 Choosing the right AI partner is one of the most important decisions you'll make this year. Choose one that builds for the long term.`,
     content_ar: `مع تزايد عدد الشركات التي تدّعي "خبرة في الذكاء الاصطناعي"، قد يبدو اختيار الشريك المناسب أمراً مربكاً. إليك إطاراً عملياً لاتخاذ القرار الصحيح.

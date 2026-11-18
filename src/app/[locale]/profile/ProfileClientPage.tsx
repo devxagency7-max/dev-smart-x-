@@ -22,7 +22,7 @@ const AI_CAPABILITIES = [
 
 const KEY_FACTS = [
   { icon: Calendar, label_en: "Founded", label_ar: "تأسست", value_en: "2024", value_ar: "2024" },
-  { icon: MapPin, label_en: "Location", label_ar: "الموقع", value_en: "Beni Suef, Egypt", value_ar: "بني سويف، مصر" },
+  { icon: MapPin, label_en: "Location", label_ar: "الموقع", value_en: "Cairo & Beni Suef, Egypt", value_ar: "القاهرة وبني سويف، مصر" },
   { icon: Users, label_en: "Team", label_ar: "الفريق", value_en: "AI Engineers & Architects", value_ar: "مهندسو ومعماريو الذكاء الاصطناعي" },
   { icon: Globe, label_en: "Reach", label_ar: "النطاق", value_en: "5+ Countries Served", value_ar: "خدمة أكثر من 5 دول" },
   { icon: Cpu, label_en: "Specialization", label_ar: "التخصص", value_en: "Enterprise AI & Software", value_ar: "الذكاء الاصطناعي والبرمجيات المؤسسية" },
@@ -148,8 +148,8 @@ export default function ProfileClientPage({ settings: initialSettings }: { setti
             </h2>
             <p className="text-white/65 leading-relaxed font-dm-sans">
               {isRtl
-                ? "DevSmartX هي شركة متطورة في مجال الذكاء الاصطناعي وهندسة البرمجيات، مكرسة لبناء أنظمة رقمية ذكية تمكّن الشركات من التوسع والأتمتة والابتكار. تأسست في القاهرة، مصر، على يد فريق من المهندسين الطموحين ومتخصصي الذكاء الاصطناعي."
-                : "DevSmartX is a next-generation AI and Software Engineering company dedicated to building intelligent digital ecosystems. Founded in Cairo, Egypt, by a team of ambitious engineers and AI specialists, we bridge the gap between complex machine learning and practical business scale."}
+                ? "DevSmartX هي شركة متطورة في مجال الذكاء الاصطناعي وهندسة البرمجيات، مكرسة لبناء أنظمة رقمية ذكية تمكّن الشركات من التوسع والأتمتة والابتكار. تأسست في القاهرة، مصر، وتعمل اليوم من القاهرة وبني سويف، على يد فريق من المهندسين الطموحين ومتخصصي الذكاء الاصطناعي."
+                : "DevSmartX is a next-generation AI and Software Engineering company dedicated to building intelligent digital ecosystems. Founded in Cairo, Egypt, and now working out of Cairo and Beni Suef, by a team of ambitious engineers and AI specialists, we bridge the gap between complex machine learning and practical business scale."}
             </p>
             <p className="text-white/50 leading-relaxed font-dm-sans text-sm">
               {isRtl

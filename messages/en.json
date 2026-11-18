@@ -23,7 +23,7 @@
   "About": {
     "title": "Who We Are",
     "subtitle": "We don't create software. We engineer digital evolution.",
-    "desc1": "At DevSmartX, we believe that technology should not only solve problems—it should create new operational opportunities. Based in Cairo, Egypt, we are a high-end AI & software systems engineering firm delivering intelligent platforms that transform traditional enterprises into AI-powered powerhouses.",
+    "desc1": "At DevSmartX, we believe that technology should not only solve problems—it should create new operational opportunities. Based in Cairo and Beni Suef, Egypt, we are a high-end AI & software systems engineering firm delivering intelligent platforms that transform traditional enterprises into AI-powered powerhouses.",
     "desc2": "Our team of award-winning engineers, data scientists, and product designers collaborate to design operating systems of the future. We bridge the gap between complex machine learning algorithms and practical commercial scaling.",
     "visionTitle": "Our Vision",
     "visionDesc": "To be the leading AI & Digital Transformation partner in the Middle East, setting the benchmark for architectural excellence and intelligent system engineering.",
@@ -85,7 +85,7 @@
     "subtitle": "DevSmartX at a Glance",
     "desc": "Download our comprehensive company profile to explore our complete technological capabilities, enterprise case studies, and engineering framework details.",
     "foundedLabel": "Founded",
-    "foundedValue": "Cairo, Egypt (Serving Global Clients)",
+    "foundedValue": "Cairo & Beni Suef, Egypt (Serving Global Clients)",
     "sizeLabel": "Specialization",
     "sizeValue": "Enterprise Software & AI Integration",
     "specsLabel": "Core Stack",

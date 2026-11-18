@@ -202,7 +202,19 @@ export default async function RootLayout({
                 "streetAddress": "Technology Village",
                 "addressLocality": "Cairo",
                 "addressCountry": "EG"
-              }
+              },
+              "location": [
+                {
+                  "@type": "Place",
+                  "name": "DevSmartX — Cairo",
+                  "address": { "@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG" }
+                },
+                {
+                  "@type": "Place",
+                  "name": "DevSmartX — Beni Suef",
+                  "address": { "@type": "PostalAddress", "addressLocality": "Beni Suef", "addressCountry": "EG" }
+                }
+              ]
             })
           }}
         />
@@ -251,12 +263,14 @@ export default async function RootLayout({
                 "longitude": "31.2357"
               },
               "areaServed": [
+                { "@type": "City", "name": "Cairo" },
+                { "@type": "City", "name": "Beni Suef" },
                 { "@type": "Country", "name": "Egypt" },
                 { "@type": "Country", "name": "Saudi Arabia" },
                 { "@type": "Country", "name": "UAE" },
                 { "@type": "AdministrativeArea", "name": "MENA" }
               ],
-              "description": "شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي وتطوير البرمجيات. Egyptian software company building AI systems, enterprise platforms, automation solutions, SaaS products, and mobile apps in Cairo, Egypt.",
+              "description": "شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي وتطوير البرمجيات. Egyptian software company building AI systems, enterprise platforms, automation solutions, SaaS products, and mobile apps in Cairo and Beni Suef, Egypt.",
               "knowsAbout": [
                 "Artificial Intelligence", "Machine Learning", "Software Development",
                 "Enterprise Software", "Digital Transformation", "AI Automation",

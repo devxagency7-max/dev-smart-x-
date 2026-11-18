@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   email: "info@devsmartx.com",
   phone: "+20 110 713 0093",
   whatsapp: "201107130093",
-  address: "Building 42, Technology Village, Cairo, Egypt",
+  address: "Technology Village, Cairo — and Beni Suef, Egypt",
   companyProfilePdfUrl: "https://res.cloudinary.com/dlwqxcsle/image/upload/v1782071738/DevSmartX_Company_Profile-_u2oagx.pdf",
   socialLinks: {
     linkedin: "https://linkedin.com/company/devsmartx",
@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS = {
   },
   seo: {
     defaultTitle: "DevSmartX — شركة برمجة وذكاء اصطناعي في مصر | AI & Software Company Egypt",
-    defaultDescription: "DevSmartX — شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي، تطوير البرمجيات، وأتمتة الأعمال. Egyptian software company building AI systems, enterprise platforms, and automation solutions in Cairo, Egypt.",
+    defaultDescription: "DevSmartX — شركة برمجة مصرية متخصصة في حلول الذكاء الاصطناعي، تطوير البرمجيات، وأتمتة الأعمال. Egyptian software company building AI systems, enterprise platforms, and automation solutions in Cairo and Beni Suef, Egypt.",
     keywords: "شركة برمجة مصرية, شركة ذكاء اصطناعي مصر, برمجة تطبيقات مصر, تطوير برمجيات القاهرة, ذكاء اصطناعي مصر, DevSmartX, software company Egypt, AI company Egypt, software development Egypt, Cairo software company, enterprise software Egypt, AI solutions Egypt, custom software Egypt, digital transformation Egypt, برمجة مواقع مصر, تطبيقات الذكاء الاصطناعي",
     ogImage: "/og-image.jpeg"
   }
