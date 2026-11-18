@@ -16,10 +16,14 @@ import { PenTool, Code2, TrendingUp, Workflow, ShieldCheck } from "lucide-react"
 //  pin: pin-spacer rewrites the document height, which fights Lenis, while
 //  sticky is handled by the browser and leaves ScrollTrigger reading only.
 //
-//  It plays on wide viewports with motion allowed. Everywhere else — phones,
-//  reduced-motion — gsap.matchMedia never arms it and CSS lays the same five
-//  scenes out as an ordinary stacked list. Nobody gets a hijacked phone scroll
-//  and no content is hidden from a crawler.
+//  It plays at every width. Sticky is not scroll-jacking — the page scrolls
+//  at its normal speed and the stage simply holds still while the acts change
+//  — so a phone gets the sequence too, laid out stacked inside each act.
+//
+//  The one audience that does not get it is anyone asking for reduced motion:
+//  matchMedia never arms the timeline for them, and the base CSS lays the same
+//  five acts out as an ordinary stacked list. No content is hidden from a
+//  crawler either way, since every act is in the DOM from first paint.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ACT_COUNT = 5;
@@ -44,7 +48,7 @@ export default function JourneyFilm() {
     const mm = gsap.matchMedia();
 
     mm.add(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      "(prefers-reduced-motion: no-preference)",
       () => {
         const scenes = sceneRefs.current.filter(Boolean) as HTMLDivElement[];
         if (scenes.length !== ACT_COUNT || !wrapRef.current) return;
@@ -120,44 +124,6 @@ export default function JourneyFilm() {
     );
 
     return () => { mm.revert(); };
-  }, []);
-
-  // Phones and reduced-motion get the stacked layout, which until now simply
-  // sat there: the decorative keyframes ran but nothing responded to the
-  // scroll, so the film read as a long column of text. Each act now earns its
-  // own entrance as it comes into view.
-  //
-  // The hidden state is applied only once this effect has run (via the
-  // .film-animated class), so with JavaScript off nothing is ever invisible.
-  useEffect(() => {
-    const scrubbed = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
-    );
-    if (scrubbed.matches) return;              // the timeline owns these nodes
-
-    const wrap = wrapRef.current;
-    const scenes = sceneRefs.current.filter(Boolean) as HTMLDivElement[];
-    if (!wrap || !scenes.length) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    wrap.classList.add("film-animated");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-revealed");
-          io.unobserve(e.target);              // one entrance per act, not a loop
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
-    );
-    scenes.forEach((el) => io.observe(el));
-
-    return () => {
-      io.disconnect();
-      wrap.classList.remove("film-animated");
-    };
   }, []);
 
   const t = (en: string, ar: string) => (isRtl ? ar : en);

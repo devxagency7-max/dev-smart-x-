@@ -115,7 +115,10 @@ export default function HeroShowcase({ active }: { active?: boolean } = {}) {
           </div>
 
           <div className="hs-chart-head">{t.revenue}</div>
-          <div className="hs-chart" aria-hidden="true">
+          {/* Kept LTR in both locales. Mirroring the bars puts the tallest
+              one first for a right-to-left reader, so a revenue chart that
+              climbs would read as one that falls. */}
+          <div className="hs-chart" dir="ltr" aria-hidden="true">
             {BARS.map((h, i) => (
               <span
                 key={i}

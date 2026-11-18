@@ -1406,122 +1406,6 @@ select option {
   white-space: nowrap;
 }
 
-/* ── Wide viewport: the same markup, played as a film ── */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  /* One viewport of scroll per act, plus the one the sticky stage itself
-     consumes — so ACT_COUNT + 1. */
-  .film-wrap { height: 600vh; }
-
-  .film-stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-  }
-
-  .film-scenes {
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
-
-  .film-scene {
-    position: absolute;
-    inset: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(2.5rem, 5vw, 5rem);
-    padding: 0 clamp(4rem, 9vw, 9rem);
-    opacity: 0;
-    visibility: hidden;
-    will-change: transform, opacity;
-  }
-
-  /* An off-screen scene costs nothing. */
-  .film-scene:not(.is-active) .fv,
-  .film-scene:not(.is-active) .fv * {
-    animation-play-state: paused;
-  }
-
-  .film-rail {
-    position: absolute;
-    top: 50%;
-    inset-inline-start: clamp(1.25rem, 3vw, 2.75rem);
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    z-index: 3;
-  }
-
-  .film-rail-item {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    font-family: var(--font-syne);
-    font-size: 0.6rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.28);
-    transition: color 0.4s ease;
-  }
-
-  .film-rail-item.is-active { color: var(--color-brand-blue-glow); }
-
-  .film-rail-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
-    transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
-  }
-
-  .film-rail-item.is-active .film-rail-dot {
-    background: var(--color-brand-blue-glow);
-    box-shadow: 0 0 12px rgba(95, 168, 255, 0.9);
-    transform: scale(1.5);
-  }
-
-  .film-progress {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.05);
-    z-index: 3;
-  }
-
-  .film-progress-bar {
-    display: block;
-    height: 100%;
-    width: 100%;
-    transform: scaleX(0);
-    transform-origin: left center;
-    background: linear-gradient(90deg, var(--color-brand-blue-electric), var(--color-brand-blue-glow));
-  }
-
-  [dir="rtl"] .film-progress-bar { transform-origin: right center; }
-
-  .film-growth-mount { transform: scale(0.88); }
-
-  /* The closing card: one centred column, so the mark that scales up behind
-     it reads as its backdrop rather than as something it is sitting on. */
-  .film-scene-rest {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: 2rem;
-  }
-
-  .film-scene-rest .film-copy {
-    align-items: center;
-    max-width: 38rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fv *,
   .film-logo-sweep {
@@ -1684,79 +1568,207 @@ select option {
    Everything here is transform/opacity, which the compositor owns, so a mid
    range phone stays smooth.
    ──────────────────────────────────────────────────────────────────────── */
-@media (max-width: 1023px) {
+
+/* ── The film mechanics — every viewport, motion allowed ──────────────────
+   The scrollbar is the playhead at any size. Sticky holds the stage and the
+   acts cross-fade against scroll progress; only the layout inside an act
+   changes with width.
+
+   Heights are svh, not vh. On a phone the URL bar collapsing changes vh mid
+   scroll, which would resize the stage underneath a running sequence and
+   make the whole film jump. svh is the stable small-viewport height, so the
+   stage keeps one size from the first act to the last.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* One viewport of scroll per act, plus the one the sticky stage itself
+     consumes — so ACT_COUNT + 1. */
+  .film-wrap {
+    height: 600vh;
+    height: 600svh;
+  }
+
+  .film-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
   .film-scenes {
-    perspective: 1100px;
-    perspective-origin: 50% 20%;
+    position: relative;
+    width: 100%;
+    height: 100%;
   }
 
   .film-scene {
-    /* The act kicker was ending up under the floating nav pill. */
-    padding-top: clamp(4.5rem, 14vw, 7rem);
-    padding-bottom: clamp(2.5rem, 7vw, 4rem);
-    gap: clamp(1.5rem, 5vw, 2.5rem);
-    scroll-margin-top: 6rem;
-  }
-
-  /* Chapter rule between acts, so they stop reading as one long column. */
-  .film-scene + .film-scene::before {
-    content: "";
     position: absolute;
-    top: 0;
-    left: 1.5rem;
-    right: 1.5rem;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(95, 168, 255, 0.28),
-      transparent
-    );
-  }
-
-  /* Entrance. Applied only once the observer is live, so no-JS keeps
-     everything visible. */
-  .film-animated .film-scene {
+    inset: 0;
     opacity: 0;
-    transform: translateY(46px) rotateX(11deg) scale(0.965);
-    transform-origin: 50% 0%;
-    transition:
-      opacity 0.75s cubic-bezier(0.19, 1, 0.22, 1),
-      transform 0.95s cubic-bezier(0.19, 1, 0.22, 1);
+    visibility: hidden;
     will-change: transform, opacity;
   }
 
-  .film-animated .film-scene.is-revealed {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
+  /* An act that is not on screen costs nothing. */
+  .film-scene:not(.is-active) .fv,
+  .film-scene:not(.is-active) .fv * {
+    animation-play-state: paused;
   }
 
-  /* The copy trails the card by a beat, which is what makes the entrance
-     read as staged rather than as one slab moving. */
-  .film-animated .film-scene .film-copy,
-  .film-animated .film-scene .film-visual {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.6s ease 0.14s,
-      transform 0.7s cubic-bezier(0.19, 1, 0.22, 1) 0.14s;
+  .film-rail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-syne);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.28);
+    transition: color 0.4s ease;
   }
 
-  .film-animated .film-scene .film-visual {
-    transition-delay: 0.26s;
+  .film-rail-item.is-active { color: var(--color-brand-blue-glow); }
+
+  .film-rail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
   }
 
-  .film-animated .film-scene.is-revealed .film-copy,
-  .film-animated .film-scene.is-revealed .film-visual {
-    opacity: 1;
-    transform: none;
+  .film-rail-item.is-active .film-rail-dot {
+    background: var(--color-brand-blue-glow);
+    box-shadow: 0 0 12px rgba(95, 168, 255, 0.9);
+    transform: scale(1.5);
   }
 
-  /* Slow 3D drift on the act's visual — the depth cue the phone was missing. */
+  .film-progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 3;
+  }
+
+  .film-progress-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--color-brand-blue-electric), var(--color-brand-blue-glow));
+  }
+
+  [dir="rtl"] .film-progress-bar { transform-origin: right center; }
+}
+
+/* ── Wide viewport: two columns, chapter list down the side ── */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .film-scene {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding: 0 clamp(4rem, 9vw, 9rem);
+  }
+
+  .film-rail {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: clamp(1.25rem, 3vw, 2.75rem);
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    z-index: 3;
+  }
+
+  .film-growth-mount { transform: scale(0.88); }
+
+  /* The closing card: one centred column, so the mark that scales up behind
+     it reads as its backdrop rather than as something it is sitting on. */
+  .film-scene-rest {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .film-scene-rest .film-copy {
+    align-items: center;
+    max-width: 38rem;
+  }
+}
+
+/* ── Phone: same film, stacked inside each act ────────────────────────────
+   Copy above, visual below, both centred in the stage. The chapter list
+   becomes a row of dots over the playhead, because a labelled column down
+   the side would eat a third of a 390px screen.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .film-scene {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-items: start;
+    gap: clamp(1.4rem, 5vw, 2.2rem);
+    /* Clears the floating nav above and the dots below. */
+    padding: 5.75rem 1.4rem 4.25rem;
+  }
+
+  .film-copy { gap: 0.85rem; }
+
+  .film-title { font-size: clamp(2.3rem, 13vw, 3.4rem); }
+  .film-head  { font-size: clamp(1rem, 4.6vw, 1.28rem); }
+  .film-body  { font-size: 0.9rem; line-height: 1.75; }
+
+  .film-visual { width: 100%; justify-content: flex-start; }
+
   .fv {
+    max-width: 285px;
     aspect-ratio: 5 / 4;
-    max-width: 330px;
+    margin-inline: 0;
+  }
+
+  .film-growth-mount {
+    justify-content: flex-start;
+    transform: scale(0.66);
+    transform-origin: left center;
+  }
+
+  [dir="rtl"] .film-growth-mount { transform-origin: right center; }
+
+  .film-scene-rest {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .film-scene-rest .film-copy { align-items: center; }
+  .film-scene-rest .film-visual { justify-content: center; }
+
+  .film-rail {
+    position: absolute;
+    left: 50%;
+    bottom: 1.05rem;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.55rem;
+    z-index: 3;
+  }
+
+  .film-rail-label { display: none; }
+  .film-rail-item { gap: 0; }
+}
+
+/* Slow 3D drift on each act's visual — depth without a line of WebGL. */
+@media (max-width: 1023px) {
+  .fv {
     transform-style: preserve-3d;
     animation: fv-drift-3d 11s ease-in-out infinite;
   }
@@ -1767,23 +1779,10 @@ select option {
     0%, 100% { transform: perspective(900px) rotateY(-5deg) rotateX(2.5deg) translateY(0); }
     50%      { transform: perspective(900px) rotateY(5deg) rotateX(-2.5deg) translateY(-10px); }
   }
-
-  /* The last act closes the sequence, so it gets room to breathe and clears
-     the floating action buttons sitting in the bottom corners. */
-  .film-scene-rest {
-    padding-bottom: clamp(5.5rem, 18vw, 8rem);
-  }
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
   .fv { animation: none; }
-  .film-animated .film-scene,
-  .film-animated .film-scene .film-copy,
-  .film-animated .film-scene .film-visual {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 /* The mark behind the hero was scaled past the viewport on a phone, so only
