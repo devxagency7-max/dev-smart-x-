@@ -341,7 +341,7 @@ export default function AdminDashboardPage() {
       }
       if (permission !== "granted") {
         setPushStatus(permission === "denied" ? "denied" : "idle");
-        if (permission !== "granted") setPushError(`تم رفض إذن الإشعارات (${permission}).`);
+        setPushError(`تم رفض إذن الإشعارات (${permission}).`);
         return;
       }
 
@@ -830,7 +830,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* ── Main Layout ── */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-7xl mx-auto w-full px-4 py-4 lg:p-6 gap-6 pb-24 lg:pb-6">
+      <div className={`flex-1 grid grid-cols-1 lg:grid-cols-12 mx-auto w-full px-4 py-4 lg:p-6 gap-6 pb-24 lg:pb-6 ${activeTab === "leads" ? "max-w-[110rem]" : "max-w-7xl"}`}>
 
         {/* Desktop Sidebar — hidden on mobile */}
         <aside className="hidden lg:flex lg:col-span-3 flex-col gap-2">
@@ -908,7 +908,7 @@ export default function AdminDashboardPage() {
 
           {/* ── LEADS ── */}
           {activeTab === "leads" && (
-            <div className="glass-panel p-8 rounded-3xl flex flex-col gap-6 w-full overflow-hidden">
+            <div className="glass-panel p-4 lg:p-6 rounded-3xl flex flex-col gap-6 w-full min-w-0">
               <h3 className="font-syne font-bold text-lg text-white uppercase">Leads Inbox</h3>
 
               {/* Mobile card list */}
@@ -967,26 +967,31 @@ export default function AdminDashboardPage() {
                 <table className="w-full text-start border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-white/10 text-white/40 uppercase font-syne font-bold">
-                      <th className="py-3 px-4 text-start">Sender</th>
-                      <th className="py-3 px-4 text-start">Company</th>
-                      <th className="py-3 px-4 text-start">Interest</th>
-                      <th className="py-3 px-4 text-start">Message</th>
-                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-3 text-start w-[20%]">Sender</th>
+                      <th className="py-3 px-3 text-start w-[12%]">Company</th>
+                      <th className="py-3 px-3 text-start w-[12%]">Interest</th>
+                      <th className="py-3 px-3 text-start w-[40%]">Message</th>
+                      <th className="py-3 px-3 text-center w-[16%]">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {leads.map(lead => (
                       <tr key={lead.id} className={`border-b border-white/5 hover:bg-white/[0.01] ${!lead.read ? "bg-brand-cyan/[0.02]" : ""}`}>
-                        <td className="py-4 px-4 font-semibold">
-                          <div className="flex flex-col gap-0.5">
-                            <span>{lead.name}</span>
-                            <span className="text-[10px] text-white/40">{lead.email}</span>
+                        <td className="py-4 px-3 font-semibold align-top">
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className="break-words">{lead.name}</span>
+                            <span className="text-[11px] text-white/50 break-all">{lead.email}</span>
+                            {lead.phone && (
+                              <span className="text-[11px] text-white/35 font-mono" dir="ltr">{lead.phone}</span>
+                            )}
                           </div>
                         </td>
-                        <td className="py-4 px-4 text-white/70">{lead.company}</td>
-                        <td className="py-4 px-4 text-brand-cyan font-mono">{lead.service}</td>
-                        <td className="py-4 px-4 text-white/50 max-w-xs truncate">{lead.message}</td>
-                        <td className="py-4 px-4 text-center">
+                        <td className="py-4 px-3 text-white/70 align-top break-words">{lead.company}</td>
+                        <td className="py-4 px-3 text-brand-cyan font-mono align-top break-words">{lead.service}</td>
+                        <td className="py-4 px-3 text-white/60 align-top">
+                          <div className="whitespace-pre-wrap break-words leading-relaxed">{lead.message}</div>
+                        </td>
+                        <td className="py-4 px-3 text-center align-top">
                           <div className="flex items-center justify-center gap-2">
                           {lead.email && (
                             <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(lead.email)}`} target="_blank" rel="noopener noreferrer" title={lead.email}
@@ -1075,7 +1080,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex flex-wrap gap-6">
                 {[
-                  { label: "Enable 3D Core",   key: "enableAICore" },
+                  { label: "Enable Hero Terminal", key: "enableAICore" },
                   { label: "Enable Feedback",   key: "enableTestimonials" },
                   { label: "Maintenance Mode",  key: "maintenanceMode" },
                 ].map(f => (

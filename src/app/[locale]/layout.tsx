@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Outfit, Rubik, Cairo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -7,24 +7,29 @@ import { getSettings } from "@/lib/data-service";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollSmoother from "@/components/ScrollSmoother";
-import GlobalNetworkCanvas from "@/components/GlobalNetworkCanvas";
-import BrandSignature from "@/components/BrandSignature";
-import GlobalAICore from "@/components/GlobalAICore";
+import AmbientBackdrop from "@/components/AmbientBackdrop";
 import FloatingSocialDock from "@/components/FloatingSocialDock";
-import { ScrollProgressBar, CursorGlow } from "@/components/ScrollAnimations";
+import { ScrollProgressBar } from "@/components/ScrollAnimations";
 import "@/app/globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-syne",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-outfit",
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["400", "500", "600", "700"],
+const rubik = Rubik({
+  subsets: ["arabic", "latin"],
+  variable: "--font-rubik",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: "swap",
+});
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-cairo",
+  weight: ["400", "600", "700", "900"],
   display: "swap",
 });
 
@@ -114,7 +119,7 @@ export default async function RootLayout({
   const gscId = process.env.NEXT_PUBLIC_GSC_VERIFICATION_ID;
 
   return (
-    <html lang={locale} dir={dir} className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang={locale} dir={dir} className={`${outfit.variable} ${rubik.variable} ${cairo.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary" />
@@ -296,10 +301,7 @@ export default async function RootLayout({
       <body className="digital-grid bg-background-dark min-h-screen text-foreground antialiased selection:bg-brand-blue-electric/20 selection:text-brand-blue-glow">
         <NextIntlClientProvider messages={messages}>
           <ScrollProgressBar />
-          <CursorGlow />
-          <BrandSignature />
-          <GlobalNetworkCanvas />
-          <GlobalAICore />
+          <AmbientBackdrop />
           <ScrollSmoother />
 
           <div className="relative z-10">

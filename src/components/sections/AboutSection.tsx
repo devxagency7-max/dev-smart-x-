@@ -57,54 +57,48 @@ const HOW_WE_WORK = [
 ];
 
 // ── Evolution Timeline ─────────────────────────────────────────────────────
+// The real record, replacing the placeholder history this section shipped
+// with. Five beats: the team, the name, the registration, the move, today.
 const TIMELINE = [
   {
-    year: "2022", month_en: "Founded",       month_ar: "التأسيس",
-    en: "DevSmartX is born in Cairo",
-    ar: "ولادة DevSmartX في القاهرة",
-    desc_en: "Two engineers with a mission: build AI-first software for the Arab world.",
-    desc_ar: "مهندسان برسالة: بناء برمجيات تقوم على الذكاء الاصطناعي للعالم العربي.",
+    year: "2023", month_en: "The team", month_ar: "البداية",
+    en: "A team before a company",
+    ar: "فريق قبل أن نكون شركة",
+    desc_en: "Computer Science graduates who started taking on client work together — more than 20 projects delivered that first year.",
+    desc_ar: "خريجو علوم الحاسب بدأوا العمل معاً على مشاريع عملاء حقيقية — أكثر من 20 مشروعاً سُلّم في العام الأول.",
     color: "#2F6FE4",
   },
   {
-    year: "2022", month_en: "Q3",             month_ar: "الربع الثالث",
-    en: "First enterprise client signed",
-    ar: "توقيع أول عميل مؤسسي",
-    desc_en: "Delivered a full ERP migration for a 500-seat manufacturing company in 90 days.",
-    desc_ar: "تسليم ترحيل ERP كامل لشركة تصنيع ذات 500 مقعد في 90 يوماً.",
+    year: "2024", month_en: "Incorporated", month_ar: "التأسيس",
+    en: "The team takes a name",
+    ar: "الفريق يحمل اسماً",
+    desc_en: "DevSmartX is founded in Cairo. Everything shipped from this point forward carries the name.",
+    desc_ar: "تأسيس DevSmartX في القاهرة. وكل ما سُلّم منذ تلك اللحظة يحمل الاسم.",
     color: "#5FA8FF",
   },
   {
-    year: "2023", month_en: "Q1",             month_ar: "الربع الأول",
-    en: "AI division launched",
-    ar: "إطلاق قسم الذكاء الاصطناعي",
-    desc_en: "Dedicated ML research team, custom model training, and LLM deployment practice established.",
-    desc_ar: "تأسيس فريق بحث تعلم الآلة المخصص ونشر نماذج اللغة الكبيرة.",
+    year: "2025", month_en: "Accredited", month_ar: "التوثيق",
+    en: "On the official record",
+    ar: "التوثيق الرسمي",
+    desc_en: "Documented and accredited by Egypt's General Authority for Investment (GAFI).",
+    desc_ar: "توثيق واعتماد من الهيئة العامة للاستثمار في مصر.",
     color: "#4fa3e0",
   },
   {
-    year: "2023", month_en: "Q4",             month_ar: "الربع الرابع",
-    en: "Regional expansion",
-    ar: "التوسع الإقليمي",
-    desc_en: "First projects in UAE and KSA. Team grows to 20+ engineers across 3 time zones.",
-    desc_ar: "أولى المشاريع في الإمارات والسعودية. الفريق ينمو إلى 20+ مهندس عبر 3 مناطق زمنية.",
+    year: "2025", month_en: "Headquarters", month_ar: "المقر",
+    en: "From Cairo to Beni Suef",
+    ar: "من القاهرة إلى بني سويف",
+    desc_en: "The headquarters moves out of Cairo and settles in Beni Suef.",
+    desc_ar: "انتقال المقر الرئيسي من القاهرة إلى بني سويف.",
     color: "#2F6FE4",
   },
   {
-    year: "2024", month_en: "Q2",             month_ar: "الربع الثاني",
-    en: "25+ projects delivered",
-    ar: "تسليم أكثر من 25 مشروعاً",
-    desc_en: "Crossed the milestone of 25 enterprise-grade projects with 98% client satisfaction.",
-    desc_ar: "تجاوزنا 25 مشروعاً بمستوى مؤسسي مع 98٪ رضا العملاء.",
+    year: "2025–26", month_en: "To date", month_ar: "حتى الآن",
+    en: "25+ systems in production",
+    ar: "أكثر من 25 نظاماً في الخدمة",
+    desc_en: "AI, mobile applications, websites and full ERP systems — built, shipped, and running for clients.",
+    desc_ar: "ذكاء اصطناعي وتطبيقات ومواقع وأنظمة ERP كاملة — مبنية ومسلّمة وتعمل لدى العملاء.",
     color: "#5FA8FF",
-  },
-  {
-    year: "2025", month_en: "Now",            month_ar: "الآن",
-    en: "Building the future",
-    ar: "نبني المستقبل",
-    desc_en: "Launching proprietary AI products, expanding into HealthTech, LegalTech, and GovTech verticals.",
-    desc_ar: "إطلاق منتجات ذكاء اصطناعي خاصة والتوسع في قطاعات الصحة والقانون والحوكمة.",
-    color: "#4fa3e0",
   },
 ];
 
@@ -127,7 +121,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
   ];
 
   return (
-    <section id="about" className="relative py-24 px-6 overflow-hidden bg-transparent">
+    <section id="about" className="relative py-28 px-6 overflow-hidden bg-transparent">
 
       {/* ── 1. WHO WE ARE ───────────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto flex flex-col gap-20">
@@ -139,7 +133,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
             {t("title")}
           </span>
           {/* Fixed: balanced headline size — not huge, not tiny */}
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-syne font-black text-white uppercase tracking-tight leading-[1.1]">
+          <h2 className="section-title">
             {isRtl ? (
               <>نحن لا نصنع البرمجيات.<br />نحن <span style={{ color: "#2F6FE4" }}>نهندس التطور الرقمي.</span></>
             ) : (
@@ -215,7 +209,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
           <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.28em] text-brand-cyan">
             {isRtl ? "كيف نعمل" : "How We Work"}
           </span>
-          <h2 className="text-4xl md:text-5xl font-black font-syne text-white uppercase tracking-tight">
+          <h2 className="section-title">
             {isRtl ? "منهجية ٦ خطوات" : "The 6-Step Method"}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
@@ -283,7 +277,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
           <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.28em] text-brand-cyan">
             {isRtl ? "مسيرتنا" : "Our Journey"}
           </span>
-          <h2 className="text-4xl md:text-5xl font-black font-syne text-white uppercase tracking-tight">
+          <h2 className="section-title">
             {isRtl ? "خطوات التطور" : "Evolution Timeline"}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
@@ -320,7 +314,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
                        style={{ background: "rgba(11,31,58,0.55)", border: `1px solid ${ev.color}25`, boxShadow: `0 4px 24px rgba(0,0,0,0.3)` }}>
                     {/* Year tag */}
                     <div className="flex items-center gap-2">
-                      <span className="font-syne font-black text-sm px-3 py-1 rounded-full"
+                      <span dir="ltr" className="font-syne font-black text-sm px-3 py-1 rounded-full"
                             style={{ color: ev.color, background: ev.color + "18", border: `1px solid ${ev.color}30` }}>
                         {ev.year}
                       </span>
@@ -395,7 +389,7 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
           <span className="relative text-base md:text-lg font-bold font-syne uppercase tracking-[0.28em] text-brand-cyan">
             {isRtl ? "تعاون معنا" : "Work With Us"}
           </span>
-          <h2 className="relative text-3xl md:text-5xl font-black font-syne text-white uppercase leading-tight">
+          <h2 className="section-title relative">
             {isRtl
               ? <>جاهز لتحويل عملك؟</>
               : <>Ready to Transform <span style={{ color: "#2F6FE4" }}>Your Business?</span></>}

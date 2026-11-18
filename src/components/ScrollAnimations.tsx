@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 // ── Parallax wrapper for hero sections ──────────────────────────
 export function ParallaxHero({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -72,34 +72,6 @@ export const staggerItem = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.19, 1, 0.22, 1] as const } },
 };
-
-// ── Cursor-tracking parallax glow ───────────────────────────────
-export function CursorGlow() {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { damping: 25, stiffness: 80 });
-  const springY = useSpring(y, { damping: 25, stiffness: 80 });
-
-  useEffect(() => {
-    const move = (e: MouseEvent) => {
-      x.set(e.clientX - 200);
-      y.set(e.clientY - 200);
-    };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, [x, y]);
-
-  return (
-    <motion.div
-      className="fixed w-[400px] h-[400px] rounded-full pointer-events-none z-0"
-      style={{
-        x: springX,
-        y: springY,
-        background: "radial-gradient(circle, rgba(47, 111, 228,0.06) 0%, transparent 70%)",
-      }}
-    />
-  );
-}
 
 // ── Scroll progress bar ──────────────────────────────────────────
 export function ScrollProgressBar() {

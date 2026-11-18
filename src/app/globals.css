@@ -11,8 +11,8 @@
   --color-glass-bg: rgba(11, 31, 58, 0.4);
   --color-glass-border: rgba(255, 255, 255, 0.06);
   
-  --font-syne: "Space Grotesk", sans-serif;
-  --font-dm-sans: "Inter", sans-serif;
+  --font-syne: var(--font-outfit), var(--font-rubik), var(--font-cairo), sans-serif;
+  --font-dm-sans: var(--font-outfit), var(--font-rubik), var(--font-cairo), sans-serif;
   
   --animate-glow-pulse: glow-pulse 3s infinite ease-in-out;
   --animate-float: float 6s infinite ease-in-out;
@@ -93,6 +93,47 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-syne);
+}
+
+/* Arabic has no uppercase; the utility silently did nothing while making the
+   two locales look like different sites. Let the heavier weight carry it. */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Arabic script needs more leading than Latin at the same size — ascenders and
+   descenders stack further, and tracking must stay at zero. */
+/* Arabic letterforms carry less optical weight than Latin at the same nominal
+   weight, so headings go a step heavier to sit level with the English side. */
+[dir="rtl"] h1,
+[dir="rtl"] h2 {
+  line-height: 1.4;
+  font-weight: 900;
+}
+
+[dir="rtl"] h1 {
+  letter-spacing: -0.01em;
+}
+
+[dir="rtl"] h3,
+[dir="rtl"] h4 {
+  line-height: 1.45;
+}
+
+[dir="rtl"] p,
+[dir="rtl"] li {
+  line-height: 1.95;
+  letter-spacing: 0;
+}
+
+/* Latin runs inside Arabic text (brand names, tech terms) keep Outfit. */
+[dir="rtl"] .brand-wordmark,
+[dir="rtl"] .font-mono {
+  letter-spacing: normal;
 }
 
 /* ── Selection ───────────────────── */
@@ -210,4 +251,1344 @@ select option {
 /* ── fade-in-up animation ────────── */
 .animate-fade-in-up {
   animation: fade-in-up 0.6s ease forwards;
+}
+
+/* ── Ambient colour field ─────────────────────────────────────────────────
+   Four slow-drifting colour masses plus a sweeping sheen. Every keyframe
+   touches only transform/opacity, so the compositor animates them without
+   waking the main thread — no canvas, no WebGL, no JS.
+   ──────────────────────────────────────────────────────────────────────── */
+.ambient-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-blob {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Blur is applied once at paint; the animation never re-filters. */
+  filter: blur(70px);
+}
+
+.ambient-blob-navy {
+  width: 62vw;
+  height: 62vw;
+  top: -14vw;
+  left: -10vw;
+  background: radial-gradient(circle, rgba(26, 72, 140, 0.95) 0%, rgba(14, 38, 74, 0.45) 45%, transparent 72%);
+  animation: ambient-drift-a 17s ease-in-out infinite alternate;
+}
+
+.ambient-blob-electric {
+  width: 54vw;
+  height: 54vw;
+  top: 24vh;
+  right: -16vw;
+  background: radial-gradient(circle, rgba(47, 111, 228, 0.78) 0%, rgba(47, 111, 228, 0.26) 45%, transparent 72%);
+  animation: ambient-drift-b 21s ease-in-out infinite alternate;
+}
+
+.ambient-blob-glow {
+  width: 44vw;
+  height: 44vw;
+  bottom: -12vw;
+  left: 18vw;
+  background: radial-gradient(circle, rgba(95, 168, 255, 0.62) 0%, rgba(95, 168, 255, 0.20) 45%, transparent 72%);
+  animation: ambient-drift-c 19s ease-in-out infinite alternate;
+}
+
+/* The white mass is what keeps the field from reading as flat blue. */
+.ambient-blob-white {
+  width: 34vw;
+  height: 34vw;
+  top: 44vh;
+  left: 34vw;
+  background: radial-gradient(circle, rgba(222, 238, 255, 0.30) 0%, rgba(222, 238, 255, 0.09) 45%, transparent 72%);
+  animation: ambient-drift-d 15s ease-in-out infinite alternate;
+}
+
+/* A wide diagonal highlight crossing the page every ~26s. */
+.ambient-sheen {
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 70%;
+  height: 220%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(95, 168, 255, 0.10) 42%,
+    rgba(232, 243, 255, 0.15) 50%,
+    rgba(95, 168, 255, 0.10) 58%,
+    transparent 100%
+  );
+  filter: blur(42px);
+  will-change: transform, opacity;
+  animation: ambient-sweep 13s linear infinite;
+}
+
+@keyframes ambient-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);      opacity: 0.85; }
+  50%  { transform: translate3d(7vw, 5vh, 0) scale(1.14); opacity: 1; }
+  100% { transform: translate3d(3vw, 11vh, 0) scale(1.04); opacity: 0.8; }
+}
+
+@keyframes ambient-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.06);     opacity: 0.75; }
+  50%  { transform: translate3d(-9vw, 8vh, 0) scale(0.92); opacity: 1; }
+  100% { transform: translate3d(-4vw, -6vh, 0) scale(1.1); opacity: 0.8; }
+}
+
+@keyframes ambient-drift-c {
+  0%   { transform: translate3d(0, 0, 0) scale(0.95);      opacity: 0.7; }
+  50%  { transform: translate3d(11vw, -9vh, 0) scale(1.18); opacity: 1; }
+  100% { transform: translate3d(-5vw, -4vh, 0) scale(1);    opacity: 0.75; }
+}
+
+@keyframes ambient-drift-d {
+  0%   { transform: translate3d(0, 0, 0) scale(1);         opacity: 0.55; }
+  50%  { transform: translate3d(-12vw, 10vh, 0) scale(1.3); opacity: 0.95; }
+  100% { transform: translate3d(9vw, 4vh, 0) scale(1.08);  opacity: 0.6; }
+}
+
+@keyframes ambient-sweep {
+  0%   { transform: translate3d(-30%, 0, 0) rotate(8deg); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(190%, 0, 0) rotate(8deg); opacity: 0; }
+}
+
+/* The grid gains a slow parallax crawl so the field reads as depth, not wash. */
+.digital-grid {
+  animation: grid-crawl 28s linear infinite;
+}
+
+@keyframes grid-crawl {
+  0%   { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob,
+  .ambient-sheen,
+  .digital-grid {
+    animation: none !important;
+  }
+  .ambient-sheen { opacity: 0.5; }
+}
+
+/* Large blurred masses are expensive to composite on small GPUs; thin the
+   field down on phones rather than dropping it entirely. */
+@media (max-width: 768px) {
+  .ambient-blob { filter: blur(50px); }
+  .ambient-blob-white,
+  .ambient-sheen { display: none; }
+}
+
+/* ── Client ring ──────────────────────────────────────────────────────────
+   Cards sit on the face of a cylinder that turns on its Y axis. The stage
+   supplies the perspective; the ring supplies the rotation; each card is
+   pushed out to the radius and counter-lit on hover. Transform-only, so the
+   compositor owns the animation.
+   ──────────────────────────────────────────────────────────────────────── */
+.client-ring-stage {
+  position: relative;
+  height: 420px;
+  margin: 56px 0 8px;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.client-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 200px;
+  height: 230px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: client-ring-spin 44s linear infinite;
+}
+
+/* Hovering anywhere over the stage eases the ring to a stop so a card can
+   actually be read and clicked. */
+.client-ring-stage:hover .client-ring,
+.client-ring-stage:hover .client-card-inner {
+  animation-play-state: paused;
+}
+
+.client-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  transform: rotateY(var(--card-angle)) translateZ(var(--ring-radius));
+  transform-style: preserve-3d;
+}
+
+.client-card-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: client-card-face-spin 44s linear infinite;
+}
+
+.client-card-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 14px;
+  border-radius: 18px;
+  background: rgba(8, 18, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.client-card:hover .client-card-face,
+.client-card:focus-visible .client-card-face {
+  border-color: rgba(95, 168, 255, 0.55);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(47, 111, 228, 0.22);
+  transform: scale(1.06);
+}
+
+.client-card-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+}
+
+.client-card-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 9px;
+}
+
+.client-card-name {
+  font-family: var(--font-syne);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.25;
+  color: #fff;
+  text-align: center;
+}
+
+.client-card-industry {
+  font-family: var(--font-dm-sans);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+}
+
+@keyframes client-ring-spin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+
+/* Equal and opposite to the ring, offset by the card's own seat angle. */
+@keyframes client-card-face-spin {
+  from { transform: rotateY(calc(0deg - var(--card-angle))); }
+  to   { transform: rotateY(calc(-360deg - var(--card-angle))); }
+}
+
+@media (max-width: 768px) {
+  .client-ring-stage { height: 360px; perspective: 900px; }
+  .client-ring { width: 170px; height: 210px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-ring { animation: none; }
+  .client-card-inner { animation: none; transform: rotateY(calc(0deg - var(--card-angle))); }
+}
+
+/* ── Orbit spoke pulses ───────────────────────────────────────────────────
+   A bright packet runs core → node along each spoke. The spoke itself rides
+   the rotating arm, so the pulse only needs to travel in one dimension.
+   Pure transform/opacity; the arm's rotation carries it around.
+   ──────────────────────────────────────────────────────────────────────── */
+.orbit-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: orbit-pulse-run var(--pulse-duration, 3.2s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: var(--pulse-delay, 0s);
+}
+
+@keyframes orbit-pulse-run {
+  0%   { transform: translateX(0) scale(0.5);                     opacity: 0; }
+  12%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { transform: translateX(var(--pulse-distance)) scale(1.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-pulse { display: none; }
+}
+
+/* ── Travelling light trails ─────────────────────────────────────────────
+   Four thin beams crossing the field at different heights and speeds. Four is
+   the whole point — enough to register as movement, few enough to stay calm.
+   ──────────────────────────────────────────────────────────────────────── */
+.ambient-line {
+  position: absolute;
+  left: -45%;
+  width: 45%;
+  height: 1px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(95, 168, 255, 0.35) 45%,
+    rgba(226, 240, 255, 0.55) 50%,
+    rgba(95, 168, 255, 0.35) 55%,
+    transparent 100%
+  );
+}
+
+.ambient-line-1 { top: 18%; animation: ambient-line-run 9s  linear infinite;             }
+.ambient-line-2 { top: 42%; animation: ambient-line-run 12s linear infinite 2.5s;        }
+.ambient-line-3 { top: 67%; animation: ambient-line-run 10s linear infinite 5s;          }
+.ambient-line-4 { top: 86%; animation: ambient-line-run 14s linear infinite 7.5s;        }
+
+@keyframes ambient-line-run {
+  0%   { transform: translate3d(0, 0, 0);    opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translate3d(320%, 0, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-line { display: none; }
+}
+
+@media (max-width: 768px) {
+  .ambient-line-3, .ambient-line-4 { display: none; }
+}
+
+/* ── Brand wordmark ───────────────────────────────────────────────────────
+   The first thing a visitor should lock onto. A gradient sweeps through the
+   letterforms while the glow breathes underneath — two animations on
+   background-position and filter only.
+   ──────────────────────────────────────────────────────────────────────── */
+.brand-wordmark {
+  background-image: linear-gradient(
+    100deg,
+    #2F6FE4 0%,
+    #5FA8FF 18%,
+    #CDE7FF 32%,
+    #FFFFFF 40%,
+    #8ED0FF 52%,
+    #2F6FE4 70%,
+    #5FA8FF 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation:
+    brand-sheen 5.5s linear infinite,
+    brand-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes brand-sheen {
+  0%   { background-position: 180% 0; }
+  100% { background-position: -80% 0; }
+}
+
+@keyframes brand-breathe {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(95, 168, 255, 0.45)) drop-shadow(0 0 34px rgba(47, 111, 228, 0.25)); }
+  50%      { filter: drop-shadow(0 0 24px rgba(141, 208, 255, 0.85)) drop-shadow(0 0 60px rgba(47, 111, 228, 0.5)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark {
+    animation: none;
+    background-position: 40% 0;
+    filter: drop-shadow(0 0 18px rgba(95, 168, 255, 0.55));
+  }
+}
+
+/* ── Hero showcase (dashboard + phone) ───────────────────────────────────
+   A product surface rather than a developer surface. All motion is CSS on
+   transform/opacity/height; the counters are the only JS, and they run once.
+   ──────────────────────────────────────────────────────────────────────── */
+.hero-showcase {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  padding-bottom: 42px;
+}
+
+/* Dashboard ------------------------------------------------------------- */
+.hs-dash {
+  border-radius: 18px;
+  overflow: hidden;
+  transform: perspective(1400px) rotateY(-7deg) rotateX(3deg);
+  transform-origin: center;
+}
+
+[dir="rtl"] .hs-dash {
+  transform: perspective(1400px) rotateY(7deg) rotateX(3deg);
+}
+
+.hs-dash-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hs-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hs-dash-title {
+  margin-inline-start: 8px;
+  font-family: var(--font-syne);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.hs-live {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4ade80;
+}
+
+.hs-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: hs-blink 1.8s ease-in-out infinite;
+}
+
+@keyframes hs-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+.hs-dash-body { padding: 16px 16px 18px; }
+
+.hs-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hs-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(47, 111, 228, 0.07);
+  border: 1px solid rgba(95, 168, 255, 0.14);
+}
+
+.hs-kpi-num {
+  font-family: var(--font-syne);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+
+.hs-kpi-label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.hs-chart-head {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 8px;
+}
+
+.hs-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 78px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hs-bar {
+  flex: 1;
+  height: var(--bar-h);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #5FA8FF 0%, #2F6FE4 100%);
+  transform-origin: bottom;
+  animation: hs-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--bar-delay);
+}
+
+@keyframes hs-grow {
+  from { transform: scaleY(0); opacity: 0; }
+  to   { transform: scaleY(1); opacity: 1; }
+}
+
+.hs-feed {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* Clears the phone, which overlaps the panel's leading edge. */
+  padding-inline-start: 46px;
+}
+
+@media (max-width: 640px) {
+  .hs-feed { padding-inline-start: 0; }
+}
+
+.hs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  animation: hs-row-in 0.5s ease-out both;
+  animation-delay: var(--row-delay);
+}
+
+.hs-row-tick { color: #4ade80; }
+
+@keyframes hs-row-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Phone ----------------------------------------------------------------- */
+.hs-phone {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: -78px;
+  width: 132px;
+  height: 262px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #080e18;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
+  transform: perspective(1200px) rotateY(9deg);
+  animation: hs-float 6s ease-in-out infinite;
+}
+
+[dir="rtl"] .hs-phone {
+  transform: perspective(1200px) rotateY(-9deg);
+}
+
+@keyframes hs-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -9px; }
+}
+
+.hs-phone-notch {
+  width: 42px;
+  height: 4px;
+  margin: 1px auto 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.hs-phone-screen {
+  position: relative;
+  height: calc(100% - 12px);
+  padding: 12px 11px;
+  border-radius: 17px;
+  background: linear-gradient(170deg, rgba(21, 57, 110, 0.6), rgba(3, 5, 8, 0.9));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hs-phone-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.hs-phone-num {
+  font-family: var(--font-syne);
+  font-size: 31px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.hs-phone-sub {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.38);
+  margin-bottom: 9px;
+}
+
+.hs-phone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hs-phone-item {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.hs-phone-item:nth-child(1) { width: 92%; }
+.hs-phone-item:nth-child(2) { width: 74%; }
+.hs-phone-item:nth-child(3) { width: 84%; }
+
+.hs-phone-ring {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  margin: auto auto 2px;
+}
+
+.hs-phone-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.hs-ring-track,
+.hs-ring-fill {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.hs-ring-track { stroke: rgba(255, 255, 255, 0.08); }
+
+.hs-ring-fill {
+  stroke: #5FA8FF;
+  stroke-dasharray: 100 100;
+  filter: drop-shadow(0 0 5px rgba(95, 168, 255, 0.6));
+  animation: hs-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+@keyframes hs-ring {
+  from { stroke-dashoffset: 100; }
+  to   { stroke-dashoffset: 14; }
+}
+
+.hs-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-syne);
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .hero-showcase { max-width: 100%; padding-bottom: 0; }
+  .hs-dash { transform: none; }
+  [dir="rtl"] .hs-dash { transform: none; }
+  .hs-phone { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-live-dot,
+  .hs-phone { animation: none; }
+  .hs-bar,
+  .hs-row,
+  .hs-ring-fill { animation-duration: 0.01ms; }
+}
+
+/* ── Brand frame — the logo, alive, behind the page ───────────────────────
+   One PNG used three times as a CSS mask, each over a different paint. The
+   mark's own alpha channel does the shaping, so there is no SVG to maintain
+   and no script to ship. Motion lives on background-position / opacity /
+   transform only.
+   ──────────────────────────────────────────────────────────────────────── */
+.brand-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bf-mark {
+  position: relative;
+  width: min(120vw, 1180px);
+  aspect-ratio: 1 / 1;
+  animation: bf-drift 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bf-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/logo-transparent.png");
+  mask-image: url("/logo-transparent.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Always-on dim fill, so the mark never disappears between sweeps. */
+.bf-base {
+  background: linear-gradient(
+    170deg,
+    rgba(47, 111, 228, 0.55) 0%,
+    rgba(95, 168, 255, 0.3) 55%,
+    rgba(47, 111, 228, 0.45) 100%
+  );
+  opacity: 0.1;
+}
+
+/* A narrow bright band travelling across the mark — current in the traces. */
+.bf-sweep {
+  background: linear-gradient(
+    100deg,
+    transparent 36%,
+    rgba(141, 208, 255, 0.85) 46%,
+    #ffffff 50%,
+    rgba(95, 168, 255, 0.85) 54%,
+    transparent 64%
+  );
+  background-size: 300% 100%;
+  opacity: 0.55;
+  animation: bf-trace 7.5s linear infinite;
+  will-change: background-position;
+}
+
+.bf-pulse {
+  background: radial-gradient(circle at 50% 50%, rgba(95, 168, 255, 0.8) 0%, transparent 62%);
+  opacity: 0.12;
+  filter: blur(2px);
+  animation: bf-breathe 6.5s ease-in-out infinite;
+}
+
+@keyframes bf-trace {
+  0%   { background-position: 190% 0; }
+  100% { background-position: -90% 0; }
+}
+
+@keyframes bf-breathe {
+  0%, 100% { opacity: 0.08; transform: scale(0.98); }
+  50%      { opacity: 0.22; transform: scale(1.02); }
+}
+
+@keyframes bf-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(-1.2%, 1.4%, 0) scale(1.025); }
+  66%      { transform: translate3d(1.4%, -1%, 0) scale(0.985); }
+}
+
+@media (max-width: 767px) {
+  .bf-mark { width: 150vw; }
+  .bf-pulse { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-mark,
+  .bf-sweep,
+  .bf-pulse { animation: none; }
+  .bf-sweep { opacity: 0.25; background-position: 40% 0; }
+}
+
+/* ── Hero type scale ──────────────────────────────────────────────────────
+   The name is the largest thing on the page by a clear margin; the claim is
+   set roughly a fifth of its size so the two can never read as peers.
+   ──────────────────────────────────────────────────────────────────────── */
+.hero-brand {
+  font-size: clamp(2.9rem, 11.5vw, 8.75rem);
+  letter-spacing: -0.035em;
+}
+
+.hero-claim {
+  font-size: clamp(0.95rem, 2.1vw, 1.6rem);
+}
+
+[dir="rtl"] .hero-claim {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.hero-eyebrow-rule {
+  display: block;
+  width: clamp(18px, 6vw, 48px);
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(95, 168, 255, 0.5), transparent);
+}
+
+/* ── The film ─────────────────────────────────────────────────────────────
+   Baseline (phones, reduced motion): five ordinary stacked scenes. The wide
+   viewport block below turns that same markup into a sticky, scrubbed stage.
+   Scene visuals animate only while their scene is the active one, so four of
+   the five cost nothing at any moment.
+   ──────────────────────────────────────────────────────────────────────── */
+.film-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.film-stage {
+  position: relative;
+  width: 100%;
+}
+
+.film-scene {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.5rem);
+  align-items: center;
+  padding: clamp(3.5rem, 9vw, 6rem) 1.5rem;
+}
+
+.film-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 34rem;
+}
+
+.film-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-syne);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-brand-blue-glow);
+}
+
+[dir="rtl"] .film-kicker { letter-spacing: 0.12em; }
+
+.film-title {
+  font-family: var(--font-syne);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 0;
+}
+
+.film-head {
+  font-family: var(--font-syne);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 2.2vw, 1.6rem);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+}
+
+.film-body {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+}
+
+.film-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.film-growth-mount {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* The mark under the sequence */
+.film-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 820px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.film-logo-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/logo-transparent.png");
+  mask-image: url("/logo-transparent.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.film-logo-fill {
+  background: linear-gradient(160deg, rgba(95, 168, 255, 0.9), rgba(47, 111, 228, 0.55));
+}
+
+.film-logo-sweep {
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgba(205, 231, 255, 0.95) 48%,
+    #ffffff 50%,
+    rgba(95, 168, 255, 0.9) 52%,
+    transparent 62%
+  );
+  background-size: 300% 100%;
+  animation: bf-trace 6s linear infinite;
+}
+
+/* Chapter rail and playhead are a wide-viewport affordance only. */
+.film-rail { display: none; }
+.film-progress { display: none; }
+
+/* Scene visual shell */
+.fv {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 4 / 3;
+}
+
+/* ── Act 01 · Design ── */
+.fv-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(95, 168, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(95, 168, 255, 0.09) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 78%);
+}
+
+.fv-wire {
+  position: absolute;
+  border: 1px solid rgba(95, 168, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(95, 168, 255, 0.04);
+  animation: fv-draw 3.4s ease-in-out infinite;
+}
+.fv-wire-1 { left: 8%;  top: 12%; width: 38%; height: 30%; animation-delay: 0s; }
+.fv-wire-2 { left: 52%; top: 12%; width: 40%; height: 16%; animation-delay: 0.25s; }
+.fv-wire-3 { left: 52%; top: 34%; width: 40%; height: 54%; animation-delay: 0.5s; }
+.fv-wire-4 { left: 8%;  top: 48%; width: 38%; height: 40%; animation-delay: 0.75s; }
+
+.fv-cursor {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 14px rgba(95, 168, 255, 0.9);
+  animation: fv-cursor-path 3.4s ease-in-out infinite;
+}
+
+@keyframes fv-draw {
+  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
+  22%  { clip-path: inset(0 0 0 0);    opacity: 1; }
+  82%  { clip-path: inset(0 0 0 0);    opacity: 1; }
+  100% { clip-path: inset(0 0 0 0);    opacity: 0; }
+}
+
+@keyframes fv-cursor-path {
+  0%   { left: 8%;  top: 12%; }
+  25%  { left: 46%; top: 42%; }
+  50%  { left: 92%; top: 28%; }
+  75%  { left: 52%; top: 88%; }
+  100% { left: 8%;  top: 12%; }
+}
+
+/* ── Act 02 · Build ── */
+.fv-build {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  overflow: hidden;
+}
+
+.fv-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(8, 18, 32, 0.6);
+}
+
+.fv-code-line {
+  display: block;
+  height: 7px;
+  width: var(--w);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(47, 111, 228, 0.85), rgba(95, 168, 255, 0.25));
+  transform-origin: left;
+  animation: fv-type 3.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.fv-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fv-block {
+  display: block;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid rgba(95, 168, 255, 0.3);
+  background: linear-gradient(140deg, rgba(47, 111, 228, 0.22), rgba(10, 26, 51, 0.5));
+  animation: fv-stack 3.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.fv-weld {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(100deg, transparent 42%, rgba(141, 208, 255, 0.16) 50%, transparent 58%);
+  background-size: 280% 100%;
+  animation: bf-trace 3.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fv-type {
+  0%       { transform: scaleX(0); opacity: 0; }
+  30%, 85% { transform: scaleX(1); opacity: 1; }
+  100%     { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes fv-stack {
+  0%       { transform: translateY(18px); opacity: 0; }
+  32%, 85% { transform: translateY(0);    opacity: 1; }
+  100%     { transform: translateY(0);    opacity: 0; }
+}
+
+/* ── Act 04 · Solutions ── */
+.fv-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  border: 1px solid rgba(95, 168, 255, 0.5);
+  background: radial-gradient(circle, rgba(47, 111, 228, 0.5), transparent 70%);
+  animation: fv-core-pulse 3s ease-in-out infinite;
+}
+
+.fv-branch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 1px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+}
+
+.fv-branch-line {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(95, 168, 255, 0.85), rgba(95, 168, 255, 0.05));
+  transform-origin: left;
+  animation: fv-grow-x 3.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.fv-branch-node {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--color-brand-blue-glow);
+  box-shadow: 0 0 14px rgba(95, 168, 255, 0.8);
+  animation: fv-node-pop 3.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes fv-core-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.6; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes fv-grow-x {
+  0%       { transform: scaleX(0); }
+  40%, 88% { transform: scaleX(1); }
+  100%     { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes fv-node-pop {
+  0%, 22%  { transform: scale(0); opacity: 0; }
+  46%, 88% { transform: scale(1); opacity: 1; }
+  100%     { transform: scale(1); opacity: 0; }
+}
+
+/* ── Act 05 · Rest ── */
+.fv-rest {
+  display: grid;
+  place-items: center;
+  /* Sizes to the signature; the 4:3 shell the other acts use would strand it
+     at the bottom of a centred column. */
+  aspect-ratio: auto;
+  width: 100%;
+  max-width: 34rem;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.fv-signature {
+  font-family: var(--font-syne);
+  font-weight: 900;
+  font-size: clamp(2rem, 5.5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* ── Wide viewport: the same markup, played as a film ── */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* One viewport of scroll per act, plus the one the sticky stage itself
+     consumes — so ACT_COUNT + 1. */
+  .film-wrap { height: 600vh; }
+
+  .film-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .film-scenes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .film-scene {
+    position: absolute;
+    inset: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding: 0 clamp(4rem, 9vw, 9rem);
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+
+  /* An off-screen scene costs nothing. */
+  .film-scene:not(.is-active) .fv,
+  .film-scene:not(.is-active) .fv * {
+    animation-play-state: paused;
+  }
+
+  .film-rail {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: clamp(1.25rem, 3vw, 2.75rem);
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    z-index: 3;
+  }
+
+  .film-rail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-syne);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.28);
+    transition: color 0.4s ease;
+  }
+
+  .film-rail-item.is-active { color: var(--color-brand-blue-glow); }
+
+  .film-rail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+  }
+
+  .film-rail-item.is-active .film-rail-dot {
+    background: var(--color-brand-blue-glow);
+    box-shadow: 0 0 12px rgba(95, 168, 255, 0.9);
+    transform: scale(1.5);
+  }
+
+  .film-progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 3;
+  }
+
+  .film-progress-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--color-brand-blue-electric), var(--color-brand-blue-glow));
+  }
+
+  [dir="rtl"] .film-progress-bar { transform-origin: right center; }
+
+  .film-growth-mount { transform: scale(0.88); }
+
+  /* The closing card: one centred column, so the mark that scales up behind
+     it reads as its backdrop rather than as something it is sitting on. */
+  .film-scene-rest {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .film-scene-rest .film-copy {
+    align-items: center;
+    max-width: 38rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv *,
+  .film-logo-sweep {
+    animation: none !important;
+  }
+  .fv-wire,
+  .fv-code-line,
+  .fv-block,
+  .fv-branch-line,
+  .fv-branch-node {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+/* ── Section heading scale ────────────────────────────────────────────────
+   One fluid step instead of a 4xl/5xl/6xl jump per section, which is what
+   made the page read as several sites stitched together.
+   ──────────────────────────────────────────────────────────────────────── */
+.section-title {
+  font-family: var(--font-syne);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 5vw, 3.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+[dir="rtl"] .section-title {
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+/* Site-wide logo watermark, living inside the ambient field. */
+.ambient-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(135vw, 1500px);
+  aspect-ratio: 1 / 1;
+  margin: -0.5px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(150deg, rgba(95, 168, 255, 0.7), rgba(47, 111, 228, 0.35));
+  -webkit-mask-image: url("/logo-transparent.png");
+  mask-image: url("/logo-transparent.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  opacity: 0.035;
+  animation: ambient-mark-drift 46s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ambient-mark-drift {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  50%      { transform: translate(-50%, -52%) scale(1.06) rotate(1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mark { animation: none; }
 }

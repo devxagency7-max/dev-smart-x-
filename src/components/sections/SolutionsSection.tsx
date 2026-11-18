@@ -52,7 +52,7 @@ export default function SolutionsSection({ services }: SolutionsSectionProps) {
           <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.25em] text-brand-cyan">
             {locale === "ar" ? "ما نقدمه" : "What We Build"}
           </span>
-          <h2 className="text-4xl md:text-6xl font-extrabold font-syne text-white uppercase tracking-tight">
+          <h2 className="section-title">
             {t("title")}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />

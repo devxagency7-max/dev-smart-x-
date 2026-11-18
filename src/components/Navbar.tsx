@@ -125,20 +125,23 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-        scrolled
-          ? "py-3 bg-[#02050A]/88 border-b border-[#0B1F3A]/70 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.55)]"
-          : "py-5 bg-transparent"
-      }`}
+      className="fixed inset-x-0 top-0 z-50"
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-8">
+      <div
+        className={`max-w-7xl mx-auto rounded-b-2xl sm:rounded-b-3xl border-b border-x transition-all duration-500 ${
+          scrolled
+            ? "bg-[#02050A]/92 border-white/10 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.55)]"
+            : "bg-[#02050A]/55 border-white/[0.07] backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
+        }`}
+      >
+      <div className="px-4 sm:px-6 py-1 flex items-center justify-between gap-4 lg:gap-8">
 
         {/* Logo */}
         <button
           onClick={(e) => handleNav(e as any, "hero")}
           className="group transition-all duration-300 hover:scale-[1.02] flex items-center flex-shrink-0"
         >
-          <DevXLogo className="h-32" />
+          <DevXLogo className="h-[68px] sm:h-20" />
         </button>
 
         {/* Desktop nav */}
@@ -178,14 +181,6 @@ export default function Navbar() {
         {/* Right controls */}
         <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
           <LanguageSwitcher />
-          <div className="h-4 w-px bg-white/10" />
-          {/* "Get In Touch" primary CTA */}
-          <button
-            onClick={(e) => handleNav(e as any, "contact")}
-            className="px-6 py-2.5 text-[13px] font-bold rounded-full border border-[#2F6FE4]/40 bg-[#2F6FE4]/8 text-[#5FA8FF] hover:bg-[#2F6FE4] hover:text-white shadow-[0_0_14px_rgba(47, 111, 228,0.1)] hover:shadow-[0_0_24px_rgba(95, 168, 255,0.45)] transition-all duration-300 font-syne tracking-wider uppercase"
-          >
-            {t("getInTouch")}
-          </button>
         </div>
 
         {/* Mobile controls */}
@@ -209,9 +204,9 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{    opacity: 0, height: 0 }}
             transition={{ duration: 0.32, ease: [0.19, 1, 0.22, 1] as const }}
-            className="lg:hidden overflow-hidden border-t border-white/5 bg-[#02050A]/96 backdrop-blur-2xl"
+            className="lg:hidden overflow-hidden rounded-b-2xl sm:rounded-b-3xl border-t border-white/5 bg-[#02050A]/96 backdrop-blur-2xl"
           >
-            <div className="px-6 py-5 flex flex-col gap-1">
+            <div className="px-5 py-4 flex flex-col gap-1 max-h-[70vh] overflow-y-auto">
               {navItems.map((item, i) => {
                 const isActive = isHomePage && activeSection === item.anchor;
                 return (
@@ -235,7 +230,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navItems.length * 0.045 + 0.08 }}
-                className="mt-4 w-full py-3.5 text-center text-sm font-bold rounded-full bg-[#2F6FE4] text-white shadow-[0_0_20px_rgba(47, 111, 228,0.35)] font-syne uppercase tracking-wider"
+                className="mt-4 w-full py-3.5 text-center text-sm font-bold rounded-full bg-[#2F6FE4] text-white shadow-[0_0_20px_rgba(47,111,228,0.35)] font-syne uppercase tracking-wider"
               >
                 {t("getInTouch")}
               </motion.button>
@@ -243,6 +238,7 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </nav>
   );
 }

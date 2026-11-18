@@ -14,11 +14,11 @@ const fadeUp = {
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.1 } } };
 
 const MILESTONES = [
-  { year: "2022", en: "DevSmartX founded in Cairo, Egypt", ar: "تأسيس DevSmartX في القاهرة، مصر" },
-  { year: "2023", en: "First enterprise AI deployment — Computer Vision for industrial safety", ar: "أول نشر للذكاء الاصطناعي المؤسسي — رؤية حاسوبية للسلامة الصناعية" },
-  { year: "2023", en: "Expanded to serve clients across MENA region", ar: "التوسع لخدمة العملاء في منطقة الشرق الأوسط وشمال أفريقيا" },
-  { year: "2024", en: "Launched AI Contract Auditor — reducing legal review by 90%", ar: "إطلاق نظام مدقق العقود الذكي — تقليل وقت المراجعة بنسبة 90%" },
-  { year: "2025", en: "25+ enterprise projects delivered across 10+ industries", ar: "تسليم أكثر من 25 مشروعاً مؤسسياً عبر أكثر من 10 قطاعات" },
+  { year: "2023", en: "A team of Computer Science graduates starts taking client work together — 20+ projects in the first year", ar: "فريق من خريجي علوم الحاسب يبدأ العمل معاً على مشاريع العملاء — أكثر من 20 مشروعاً في العام الأول" },
+  { year: "2024", en: "DevSmartX is founded in Cairo — the work now ships under one name", ar: "تأسيس DevSmartX في القاهرة — ليحمل العمل اسماً واحداً" },
+  { year: "2025", en: "Documented and accredited by Egypt's General Authority for Investment (GAFI)", ar: "التوثيق والاعتماد من الهيئة العامة للاستثمار في مصر" },
+  { year: "2025", en: "Headquarters moves from Cairo to Beni Suef", ar: "انتقال المقر الرئيسي من القاهرة إلى بني سويف" },
+  { year: "2025–26", en: "25+ systems in production — AI, mobile applications, websites and full ERP platforms", ar: "أكثر من 25 نظاماً في الخدمة — ذكاء اصطناعي وتطبيقات ومواقع وأنظمة ERP كاملة" },
 ];
 
 const VALUES = [
@@ -135,7 +135,7 @@ export default function AboutPage() {
                 </div>
                 {/* Content */}
                 <div className="pb-8 flex flex-col gap-1">
-                  <span className="font-mono text-xs text-brand-cyan font-bold">{m.year}</span>
+                  <span dir="ltr" className="font-mono text-xs text-brand-cyan font-bold">{m.year}</span>
                   <p className="text-white/70 text-sm leading-relaxed font-dm-sans group-hover:text-white/90 transition-colors">
                     {isRtl ? m.ar : m.en}
                   </p>

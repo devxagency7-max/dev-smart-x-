@@ -101,21 +101,24 @@ export default function TechStackSection() {
   ];
 
   // Orbital planet nodes data
+  const ORBIT_RADIUS = 215;
+  const ORBIT_SECONDS = 30;
+
   const orbitalNodes = [
-    { label: isRtl ? "تطوير الويب"    : "Web Dev",    color: "#2F6FE4", angle: 0   },
-    { label: isRtl ? "UI / UX"        : "UI / UX",    color: "#a78bfa", angle: 60  },
-    { label: isRtl ? "الخوادم"        : "Backend",    color: "#5FA8FF", angle: 120 },
-    { label: isRtl ? "الذكاء الاصطناعي" : "AI & Data", color: "#00d4ff", angle: 180 },
-    { label: isRtl ? "الأتمتة"        : "Automation", color: "#f59e0b", angle: 240 },
-    { label: isRtl ? "السحابة"        : "DevOps",     color: "#2d7dd2", angle: 300 },
+    { label: isRtl ? "تطوير الويب"     : "Web Dev",    icon: Terminal,     color: "#2F6FE4", angle: 0   },
+    { label: isRtl ? "UI / UX"         : "UI / UX",    icon: Paintbrush,   color: "#a78bfa", angle: 60  },
+    { label: isRtl ? "الخوادم"         : "Backend",    icon: Database,     color: "#5FA8FF", angle: 120 },
+    { label: isRtl ? "الذكاء الاصطناعي" : "AI & Data",  icon: BrainCircuit, color: "#00d4ff", angle: 180 },
+    { label: isRtl ? "الأتمتة"         : "Automation", icon: Zap,          color: "#f59e0b", angle: 240 },
+    { label: isRtl ? "السحابة"         : "DevOps",     icon: Cloud,        color: "#2d7dd2", angle: 300 },
   ];
 
   return (
-    <section id="tech-stack" className="relative py-28 px-6 overflow-hidden border-t border-white/5">
+    <section id="tech-stack" className="relative pt-28 pb-16 px-6 overflow-hidden border-t border-white/5">
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] ambient-light-blue -z-10 opacity-20 pointer-events-none" />
       <div className="absolute top-0 left-1/3 w-[300px] h-[300px] ambient-light-cyan -z-10 opacity-10 pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto flex flex-col gap-20">
+      <div className="max-w-7xl mx-auto flex flex-col gap-16">
 
         {/* Section Header */}
         <motion.div
@@ -128,7 +131,7 @@ export default function TechStackSection() {
           <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.25em] text-brand-cyan">
             {isRtl ? "أدواتنا التقنية" : "Our Technology"}
           </span>
-          <h2 className="text-4xl md:text-6xl font-extrabold font-syne text-white uppercase tracking-tight">
+          <h2 className="section-title">
             {t("title")}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
@@ -204,10 +207,11 @@ export default function TechStackSection() {
             transition={{ duration: 1.0, ease: [0.19, 1, 0.22, 1] }}
           >
             {/* Outer orbit ring */}
-            <div className="w-[420px] h-[420px] relative flex items-center justify-center">
+            <div className="w-[520px] h-[520px] relative flex items-center justify-center">
               {/* Ring decoration */}
               <div className="absolute inset-0 rounded-full border border-white/5 animate-spin-slow" />
               <div className="absolute inset-8 rounded-full border border-brand-cyan/8" />
+              <div className="absolute inset-[26%] rounded-full border border-dashed border-white/[0.06]" />
 
               {/* Core AI badge */}
               <div className="relative z-10 w-24 h-24 rounded-full bg-gradient-to-br from-brand-navy to-brand-cyan/20 border border-brand-cyan/30 shadow-[0_0_40px_rgba(0,212,255,0.25)] flex flex-col items-center justify-center gap-1">
@@ -217,51 +221,74 @@ export default function TechStackSection() {
                 </span>
               </div>
 
-              {/* Orbital planet nodes */}
+              {/* Orbiting tech labels.
+                  Motion owns the transform of any element it animates, so the
+                  rotating arm and the radial offset must live on separate
+                  elements — setting `transform` in style alongside an animated
+                  `rotate` loses the offset and collapses every node onto the
+                  centre. One shared duration keeps the six evenly spaced. */}
               {orbitalNodes.map((node, i) => {
-                const angleRad = (node.angle * Math.PI) / 180;
-                const orbitR = 180;
-                const x = Math.cos(angleRad) * orbitR;
-                const y = Math.sin(angleRad) * orbitR;
-
+                const NodeIcon = node.icon;
                 return (
-                  <motion.div
-                    key={i}
-                    className="absolute"
+                <motion.div
+                  key={i}
+                  className="absolute left-1/2 top-1/2 w-0 h-0"
+                  animate={{ rotate: [node.angle, node.angle + 360] }}
+                  transition={{ duration: ORBIT_SECONDS, repeat: Infinity, ease: "linear" }}
+                >
+                  {/* Spoke: core → node. Shares the arm, so it always points
+                      at its own label. */}
+                  <div
+                    className="absolute top-0 left-0 h-px origin-left -translate-y-1/2 pointer-events-none"
                     style={{
-                      left: "50%",
-                      top: "50%",
-                      transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                      width: `${ORBIT_RADIUS}px`,
+                      background: `linear-gradient(90deg, ${node.color}00 0%, ${node.color}22 45%, ${node.color}55 100%)`,
                     }}
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      duration: 25 + i * 2,
-                      repeat: Infinity,
-                      ease: "linear",
-                      delay: -(i * 4),
+                  />
+
+                  {/* Data packet running core → node along the spoke. */}
+                  <span
+                    className="orbit-pulse"
+                    style={{
+                      background: node.color,
+                      boxShadow: `0 0 10px ${node.color}`,
+                      ["--pulse-distance" as string]: `${ORBIT_RADIUS}px`,
+                      ["--pulse-delay" as string]: `${i * 0.5}s`,
                     }}
-                    initial={false}
-                  >
+                  />
+
+                  {/* Plain element — Motion never touches this transform. */}
+                  <div style={{ transform: `translate(${ORBIT_RADIUS}px, -50%)` }}>
                     <motion.div
-                      className="px-3 py-1.5 rounded-full border text-[10px] font-mono font-bold backdrop-blur-md whitespace-nowrap"
-                      style={{
-                        borderColor: `${node.color}40`,
-                        color: node.color,
-                        background: `${node.color}10`,
-                        boxShadow: `0 0 12px ${node.color}20`,
-                      }}
-                      whileHover={{ scale: 1.15 }}
-                      animate={{ rotate: -360 }}
-                      transition={{
-                        duration: 25 + i * 2,
-                        repeat: Infinity,
-                        ease: "linear",
-                        delay: -(i * 4),
-                      }}
+                      className="flex flex-col items-center gap-2"
+                      whileHover={{ scale: 1.12 }}
+                      animate={{ rotate: [-node.angle, -node.angle - 360] }}
+                      transition={{ duration: ORBIT_SECONDS, repeat: Infinity, ease: "linear" }}
                     >
-                      {node.label}
+                      <span
+                        className="flex items-center justify-center w-16 h-16 rounded-2xl border backdrop-blur-md"
+                        style={{
+                          borderColor: `${node.color}45`,
+                          background: `${node.color}12`,
+                          color: node.color,
+                          boxShadow: `0 0 22px ${node.color}2e`,
+                        }}
+                      >
+                        <NodeIcon className="w-7 h-7" />
+                      </span>
+                      <span
+                        className="px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold backdrop-blur-md whitespace-nowrap"
+                        style={{
+                          borderColor: `${node.color}33`,
+                          color: node.color,
+                          background: "rgba(3,5,8,0.55)",
+                        }}
+                      >
+                        {node.label}
+                      </span>
                     </motion.div>
-                  </motion.div>
+                  </div>
+                </motion.div>
                 );
               })}
             </div>

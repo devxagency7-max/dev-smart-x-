@@ -11,6 +11,7 @@ import ProfileSection from "@/components/sections/ProfileSection";
 import ContactSection from "@/components/sections/ContactSection";
 import ClientShowcaseSection from "@/components/sections/ClientShowcaseSection";
 import PCBSeparator from "@/components/PCBSeparator";
+import JourneyFilm from "@/components/JourneyFilm";
 
 interface HomeLiveProps {
   initial: {
@@ -36,6 +37,8 @@ export default function HomeLive({ initial }: HomeLiveProps) {
   return (
     <div className="flex flex-col w-full relative bg-transparent">
       <HeroSection settings={settings} siteConfig={siteConfig} />
+
+      <JourneyFilm />
 
       <PCBSeparator />
 

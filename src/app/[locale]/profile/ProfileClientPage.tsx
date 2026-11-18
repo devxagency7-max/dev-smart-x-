@@ -21,8 +21,8 @@ const AI_CAPABILITIES = [
 ];
 
 const KEY_FACTS = [
-  { icon: Calendar, label_en: "Founded", label_ar: "تأسست", value_en: "2022", value_ar: "2022" },
-  { icon: MapPin, label_en: "Location", label_ar: "الموقع", value_en: "Cairo, Egypt", value_ar: "القاهرة، مصر" },
+  { icon: Calendar, label_en: "Founded", label_ar: "تأسست", value_en: "2024", value_ar: "2024" },
+  { icon: MapPin, label_en: "Location", label_ar: "الموقع", value_en: "Beni Suef, Egypt", value_ar: "بني سويف، مصر" },
   { icon: Users, label_en: "Team", label_ar: "الفريق", value_en: "AI Engineers & Architects", value_ar: "مهندسو ومعماريو الذكاء الاصطناعي" },
   { icon: Globe, label_en: "Reach", label_ar: "النطاق", value_en: "5+ Countries Served", value_ar: "خدمة أكثر من 5 دول" },
   { icon: Cpu, label_en: "Specialization", label_ar: "التخصص", value_en: "Enterprise AI & Software", value_ar: "الذكاء الاصطناعي والبرمجيات المؤسسية" },

@@ -214,7 +214,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
   return (
     <>
       {/* ── Bottom-left: Phone + WhatsApp chat bubble ───────────────── */}
-      <div ref={waRef} className="fixed z-50 bottom-6 left-6 flex flex-col gap-3 items-start">
+      <div ref={waRef} className="fixed z-50 bottom-4 sm:bottom-6 left-4 sm:left-6 flex flex-col gap-2.5 items-start">
         <AnimatePresence>
           {showWaPopup && (
             <WhatsAppChatPopup
@@ -228,15 +228,14 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
         {/* Phone button — above WhatsApp */}
         <a
           href={`tel:${settings.phone || "+201107130093"}`}
-          className="relative flex items-center gap-2 pl-3 pr-4 rounded-full text-white font-semibold text-sm transition-all duration-300 hover:scale-105 active:scale-95"
+          className="relative flex items-center justify-center gap-2 h-11 w-11 sm:h-12 sm:w-auto sm:justify-start sm:pl-3 sm:pr-4 rounded-full text-white font-semibold text-sm transition-all duration-300 hover:scale-105 active:scale-95"
           style={{
-            height: "48px",
             background: "#2F6FE4",
-            boxShadow: "0 4px 20px rgba(47, 111, 228,0.45)",
+            boxShadow: "0 4px 20px rgba(47,111,228,0.45)",
           }}
           aria-label="Call us"
         >
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-white/20 shrink-0">
+          <span className="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/20 shrink-0">
             <Phone className="w-4 h-4" />
           </span>
           <span className="hidden sm:block">{isRtl ? "اتصل بنا" : "Call Us"}</span>
@@ -245,7 +244,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
         {/* WhatsApp floating button */}
         <button
           onClick={() => setShowWaPopup(v => !v)}
-          className="relative flex items-center justify-center w-14 h-14 rounded-full text-white transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none"
+          className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full text-white transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none"
           style={{
             background: "#25D366",
             boxShadow: "0 4px 24px rgba(37,211,102,0.45)",
@@ -255,7 +254,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
           {showWaPopup ? (
             <X className="w-6 h-6" />
           ) : (
-            <WhatsAppIcon className="w-7 h-7" />
+            <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7" />
           )}
           {!showWaPopup && (
             <span

@@ -87,7 +87,7 @@ export default function ProfileSection({ settings }: ProfileSectionProps) {
           <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.25em] text-brand-cyan">
             {t("subtitle")}
           </span>
-          <h2 className="text-4xl md:text-6xl font-extrabold font-syne text-white uppercase tracking-tight">
+          <h2 className="section-title">
             {t("title")}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-brand-cyan via-brand-blue to-transparent" />
