@@ -124,14 +124,10 @@ export default function Navbar() {
   ];
 
   return (
-    <nav
-      className="fixed inset-x-0 top-0 z-50"
-    >
+    <nav className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`max-w-7xl mx-auto rounded-b-2xl sm:rounded-b-3xl border-b border-x transition-all duration-500 ${
-          scrolled
-            ? "bg-[#02050A]/92 border-white/10 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.55)]"
-            : "bg-[#02050A]/55 border-white/[0.07] backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
+        className={`max-w-7xl mx-auto overflow-hidden rounded-b-2xl sm:rounded-b-3xl glass-nav ${
+          scrolled ? "glass-nav-scrolled" : ""
         }`}
       >
       <div className="px-4 sm:px-6 py-1 flex items-center justify-between gap-4 lg:gap-8">
@@ -204,7 +200,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{    opacity: 0, height: 0 }}
             transition={{ duration: 0.32, ease: [0.19, 1, 0.22, 1] as const }}
-            className="lg:hidden overflow-hidden rounded-b-2xl sm:rounded-b-3xl border-t border-white/5 bg-[#02050A]/96 backdrop-blur-2xl"
+            className="lg:hidden overflow-hidden glass-nav-drawer"
           >
             <div className="px-5 py-4 flex flex-col gap-1 max-h-[70vh] overflow-y-auto">
               {navItems.map((item, i) => {

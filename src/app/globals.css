@@ -153,14 +153,12 @@ html.lenis, html.lenis body { height: auto; }
 .glassmorphism {
   background: rgba(3, 5, 8, 0.8);
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .glass-panel {
   background: rgba(8, 18, 32, 0.55);
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 60px rgba(0,0,0,0.35);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -1031,7 +1029,6 @@ select option {
 }
 
 @media (max-width: 767px) {
-  .bf-mark { width: 150vw; }
   .bf-pulse { display: none; }
 }
 
@@ -1591,4 +1588,206 @@ select option {
 
 @media (prefers-reduced-motion: reduce) {
   .ambient-mark { animation: none; }
+}
+
+/* ── Navigation glass ─────────────────────────────────────────────────────
+   The bar was near-black at 55-92% opacity, which reads as a slab laid over
+   the page rather than as glass. Three things fix that:
+
+     tint      brand navy instead of #02050A, so the surface carries colour
+     saturate  colour behind the blur stays alive instead of going grey
+     highlight a lit top edge (inset white 1px) — the one cue that reads as
+               "this is a pane of glass" rather than "this is a rectangle"
+
+   The specular sweep in ::after is the soft reflection across the pane.
+   ──────────────────────────────────────────────────────────────────────── */
+.glass-nav {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 45, 84, 0.52) 0%,
+    rgba(8, 20, 38, 0.40) 100%
+  );
+  backdrop-filter: blur(22px) saturate(175%);
+  /* Flush with the viewport top, so the lit edge of the pane is the bottom
+     one — that is the edge a visitor can actually see. */
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 0;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.11),
+    0 16px 44px -14px rgba(0, 0, 0, 0.55);
+  transition:
+    background 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+/* Soft reflection across the pane. Sits under the content, above the tint. */
+.glass-nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    104deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0.02) 56%,
+    transparent 74%
+  );
+}
+
+/* Once the page is scrolled the bar sits over content, so it tightens up:
+   denser tint, brighter edge, deeper shadow. */
+.glass-nav-scrolled {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 45, 84, 0.72) 0%,
+    rgba(8, 20, 38, 0.62) 100%
+  );
+  border-color: rgba(95, 168, 255, 0.2);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    0 22px 56px -16px rgba(0, 0, 0, 0.68);
+}
+
+/* The mobile drawer hangs off the same pane — a touch denser so the links
+   stay readable over whatever is behind them. */
+.glass-nav-drawer {
+  background: linear-gradient(180deg, rgba(14, 32, 60, 0.82), rgba(6, 16, 31, 0.88));
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(26px) saturate(170%);
+}
+
+/* Without backdrop-filter there is no blur to hide low-contrast text behind,
+   so the pane goes solid rather than staying see-through. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-nav,
+  .glass-nav-scrolled { background: rgba(8, 20, 38, 0.96); }
+  .glass-nav-drawer { background: rgba(8, 20, 38, 0.98); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-nav,
+  .glass-nav-scrolled { background: rgba(8, 20, 38, 0.95); }
+}
+
+/* ── The film on a phone ──────────────────────────────────────────────────
+   The stacked fallback was correct but inert: the acts were just text blocks
+   one after another. Below they become chapters — each tilts up into place as
+   it enters the viewport, and its visual keeps a slow 3D drift so the page
+   has depth without a single line of WebGL.
+
+   Everything here is transform/opacity, which the compositor owns, so a mid
+   range phone stays smooth.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .film-scenes {
+    perspective: 1100px;
+    perspective-origin: 50% 20%;
+  }
+
+  .film-scene {
+    /* The act kicker was ending up under the floating nav pill. */
+    padding-top: clamp(4.5rem, 14vw, 7rem);
+    padding-bottom: clamp(2.5rem, 7vw, 4rem);
+    gap: clamp(1.5rem, 5vw, 2.5rem);
+    scroll-margin-top: 6rem;
+  }
+
+  /* Chapter rule between acts, so they stop reading as one long column. */
+  .film-scene + .film-scene::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(95, 168, 255, 0.28),
+      transparent
+    );
+  }
+
+  /* Entrance. Applied only once the observer is live, so no-JS keeps
+     everything visible. */
+  .film-animated .film-scene {
+    opacity: 0;
+    transform: translateY(46px) rotateX(11deg) scale(0.965);
+    transform-origin: 50% 0%;
+    transition:
+      opacity 0.75s cubic-bezier(0.19, 1, 0.22, 1),
+      transform 0.95s cubic-bezier(0.19, 1, 0.22, 1);
+    will-change: transform, opacity;
+  }
+
+  .film-animated .film-scene.is-revealed {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  /* The copy trails the card by a beat, which is what makes the entrance
+     read as staged rather than as one slab moving. */
+  .film-animated .film-scene .film-copy,
+  .film-animated .film-scene .film-visual {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.6s ease 0.14s,
+      transform 0.7s cubic-bezier(0.19, 1, 0.22, 1) 0.14s;
+  }
+
+  .film-animated .film-scene .film-visual {
+    transition-delay: 0.26s;
+  }
+
+  .film-animated .film-scene.is-revealed .film-copy,
+  .film-animated .film-scene.is-revealed .film-visual {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Slow 3D drift on the act's visual — the depth cue the phone was missing. */
+  .fv {
+    aspect-ratio: 5 / 4;
+    max-width: 330px;
+    transform-style: preserve-3d;
+    animation: fv-drift-3d 11s ease-in-out infinite;
+  }
+
+  .fv-rest { animation: none; }
+
+  @keyframes fv-drift-3d {
+    0%, 100% { transform: perspective(900px) rotateY(-5deg) rotateX(2.5deg) translateY(0); }
+    50%      { transform: perspective(900px) rotateY(5deg) rotateX(-2.5deg) translateY(-10px); }
+  }
+
+  /* The last act closes the sequence, so it gets room to breathe and clears
+     the floating action buttons sitting in the bottom corners. */
+  .film-scene-rest {
+    padding-bottom: clamp(5.5rem, 18vw, 8rem);
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .fv { animation: none; }
+  .film-animated .film-scene,
+  .film-animated .film-scene .film-copy,
+  .film-animated .film-scene .film-visual {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The mark behind the hero was scaled past the viewport on a phone, so only
+   fragments of it showed and it read as noise rather than as the logo. */
+@media (max-width: 767px) {
+  .bf-mark { width: 116vw; }
 }

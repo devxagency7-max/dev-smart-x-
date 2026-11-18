@@ -122,6 +122,44 @@ export default function JourneyFilm() {
     return () => { mm.revert(); };
   }, []);
 
+  // Phones and reduced-motion get the stacked layout, which until now simply
+  // sat there: the decorative keyframes ran but nothing responded to the
+  // scroll, so the film read as a long column of text. Each act now earns its
+  // own entrance as it comes into view.
+  //
+  // The hidden state is applied only once this effect has run (via the
+  // .film-animated class), so with JavaScript off nothing is ever invisible.
+  useEffect(() => {
+    const scrubbed = window.matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
+    );
+    if (scrubbed.matches) return;              // the timeline owns these nodes
+
+    const wrap = wrapRef.current;
+    const scenes = sceneRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (!wrap || !scenes.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    wrap.classList.add("film-animated");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-revealed");
+          io.unobserve(e.target);              // one entrance per act, not a loop
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+    );
+    scenes.forEach((el) => io.observe(el));
+
+    return () => {
+      io.disconnect();
+      wrap.classList.remove("film-animated");
+    };
+  }, []);
+
   const t = (en: string, ar: string) => (isRtl ? ar : en);
 
   const acts = [
