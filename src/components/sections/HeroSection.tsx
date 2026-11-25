@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import BrandFrame from "@/components/BrandFrame";
+import { onIntroDone } from "@/lib/intro";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Lock } from "lucide-react";
 
@@ -28,9 +29,11 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
   const ctaRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
-  // Cinematic entrance: the name lands first, the claim follows it.
+  // Cinematic entrance: the name lands first, the claim follows it. Built
+  // paused and started by the intro curtain — otherwise it would play out
+  // behind the overlay and the visitor would arrive at a hero already landed.
   useEffect(() => {
-    const tl = gsap.timeline({ delay: 0.25 });
+    const tl = gsap.timeline({ paused: true, delay: 0.2 });
 
     tl.fromTo(
       eyebrowRef.current,
@@ -68,7 +71,9 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
         "-=0.35"
       );
 
-    return () => { tl.kill(); };
+    const releaseIntro = onIntroDone(() => tl.play());
+
+    return () => { releaseIntro(); tl.kill(); };
   }, []);
 
   const handleScrollTo = (id: string) => {

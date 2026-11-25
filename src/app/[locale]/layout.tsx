@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollSmoother from "@/components/ScrollSmoother";
 import AmbientBackdrop from "@/components/AmbientBackdrop";
+import BrandIntro from "@/components/BrandIntro";
 import FloatingSocialDock from "@/components/FloatingSocialDock";
 import { ScrollProgressBar } from "@/components/ScrollAnimations";
 import "@/app/globals.css";
@@ -122,6 +123,9 @@ export default async function RootLayout({
     <html lang={locale} dir={dir} className={`${outfit.variable} ${rubik.variable} ${cairo.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
+        {/* The intro curtain holds the page until this decodes — fetch it
+            with the document, not after the bundle. */}
+        <link rel="preload" as="image" href="/logo.png" fetchPriority="high" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary" />
         <meta property="og:site_name" content="Dev SmartX" />
         <script
@@ -318,7 +322,9 @@ export default async function RootLayout({
           <AmbientBackdrop />
           <ScrollSmoother />
 
-          <div className="relative z-10">
+          {/* id is the handle BrandIntro's CSS uses to hold the page back
+              behind the curtain and settle it as the curtain parts. */}
+          <div id="site-shell" className="relative z-10">
             <Navbar />
             <main className="min-h-screen">
               {children}
@@ -326,6 +332,7 @@ export default async function RootLayout({
             <Footer />
           </div>
           <FloatingSocialDock settings={settings} />
+          <BrandIntro />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1790,3 +1790,595 @@ select option {
 @media (max-width: 767px) {
   .bf-mark { width: 116vw; }
 }
+
+/* ── Brand intro ──────────────────────────────────────────────────────────
+   The curtain every visit opens with. Timings here are the authority; the
+   JS in components/BrandIntro.tsx only flips `data-phase` from hold to
+   reveal, and its HOLD_MS must match the end of the hold-phase keyframes
+   below (2.5s).
+
+   Two things are worth knowing before editing:
+
+   1. logo.png is NOT transparent — it is the full lockup on its own navy
+      gradient. So it cannot be used as a CSS mask the way .ambient-mark and
+      .bf-layer use logo-transparent.png. It is painted as a plate instead,
+      cropped to the artwork with background-size, its rectangle dissolved by
+      a two-axis feather mask, and lit by blend-mode layers stacked on top —
+      which need no pixel alignment, unlike a mask would.
+
+   2. #site-shell is scaled and blurred while the curtain is up and settles
+      as it opens. The `filter` makes the shell a containing block, which
+      would break the fixed navbar, so .is-settled drops both the moment the
+      reveal finishes.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* `clip`, not `hidden`. Both stop the page scrolling, but `hidden` keeps a
+   scroll container — and the shell, scaled up behind the curtain, overflows
+   it. An RTL document starts scrolled to the right edge of that overflow,
+   which drags the whole page sideways by half the scale factor. `clip`
+   creates no scroll container, so there is no origin to shift. `hidden`
+   first, for engines that do not know `clip`. */
+html:has(.devx-intro) {
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* The shell is scaled up behind the curtain, which pushes it 2.5% past the
+   viewport on each side. Left alone that widens the document, and an RTL
+   page anchors to the far side of the widened area — which slides the whole
+   composition sideways by exactly that overflow. Clipping at <body> keeps
+   the document the width of the viewport; fixed children (this overlay, the
+   social dock) are not clipped, since their containing block is the
+   viewport rather than the body. */
+html:has(.devx-intro) body {
+  overflow: clip;
+}
+
+#site-shell {
+  transform: scale(1);
+  filter: blur(0px);
+  /* Both shorter than the curtain's 1.3s, so the shell has finished moving
+     by the time the overlay unmounts and .is-settled lands. */
+  transition:
+    transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1s ease-out;
+  will-change: transform, filter;
+}
+
+/* Held back behind the curtain, then released into place as it parts. */
+html:has(.devx-intro[data-phase="hold"]) #site-shell {
+  transform: scale(1.05);
+  filter: blur(18px);
+  transition: none;
+}
+
+/* Reveal over: no transform, no filter, no containing block, no cost. */
+#site-shell.is-settled {
+  transform: none;
+  filter: none;
+  transition: none;
+  will-change: auto;
+}
+
+.devx-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* ── The curtain ─────────────────────────────────────────────────────── */
+
+.di-panel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  /* A hair over half each, so no sliver of page shows through the join. */
+  height: 50.2%;
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.3s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.di-panel-a {
+  top: 0;
+  background:
+    radial-gradient(130% 100% at 50% 100%, rgba(21, 57, 110, 0.5) 0%, transparent 62%),
+    #030508;
+}
+
+.di-panel-b {
+  bottom: 0;
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(21, 57, 110, 0.5) 0%, transparent 62%),
+    #030508;
+}
+
+.devx-intro[data-phase="reveal"] .di-panel-a { transform: translate3d(0, -100.5%, 0); }
+.devx-intro[data-phase="reveal"] .di-panel-b { transform: translate3d(0, 100.5%, 0); }
+
+/* ── The field behind the mark ───────────────────────────────────────── */
+
+.di-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity 0.4s ease-out;
+}
+
+.devx-intro[data-phase="reveal"] .di-stage { opacity: 0; }
+
+.di-grid {
+  position: absolute;
+  inset: -12%;
+  background-image:
+    linear-gradient(rgba(95, 168, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95, 168, 255, 0.075) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 60%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 60%);
+  opacity: 0;
+  animation: di-grid-in 1.8s 0.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes di-grid-in {
+  from { opacity: 0; transform: scale(1.16); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.di-bloom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(140vw, 1100px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  /* Two lobes: a centred navy pool, and a brighter one offset up and to the
+     right so the field leans the same way the logo's own gradient does. The
+     plate then sits in light of its own colour and its edge stops reading as
+     an edge. */
+  background:
+    radial-gradient(ellipse 46% 52% at 60% 43%, rgba(14, 76, 127, 0.7) 0%, transparent 64%),
+    radial-gradient(
+      circle,
+      rgba(47, 111, 228, 0.34) 0%,
+      rgba(21, 57, 110, 0.24) 30%,
+      transparent 66%
+    );
+  filter: blur(22px);
+  opacity: 0;
+  animation:
+    di-bloom-in 1.2s 0.3s ease-out forwards,
+    di-bloom-breathe 4.6s 1.5s ease-in-out infinite;
+}
+
+@keyframes di-bloom-in {
+  from { opacity: 0; }
+  to   { opacity: 0.55; }
+}
+
+/* Picks up exactly where di-bloom-in leaves off, so there is no step. */
+@keyframes di-bloom-breathe {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 0.85; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.di-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(58vw, 400px);
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(95, 168, 255, 0.26);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.18);
+  opacity: 0;
+  animation: di-ring-out 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.di-ring-1 { animation-delay: 0.5s; }
+.di-ring-2 { animation-delay: 1.25s; }
+.di-ring-3 { animation-delay: 2s; }
+
+@keyframes di-ring-out {
+  0%   { transform: translate(-50%, -50%) scale(0.18); opacity: 0; }
+  12%  { opacity: 0.32; }
+  100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+}
+
+/* The first beat: a line of light struck across the dark. The mark opens
+   out of it, so this fades once the shutter takes over. */
+.di-seam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(88vw, 720px);
+  height: 1px;
+  transform: translate(-50%, -50%) scaleX(0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(95, 168, 255, 0.2) 14%,
+    #d6ebff 50%,
+    rgba(95, 168, 255, 0.2) 86%,
+    transparent 100%
+  );
+  box-shadow: 0 0 22px rgba(95, 168, 255, 0.8);
+  opacity: 0;
+  animation: di-seam 1.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@keyframes di-seam {
+  0%   { transform: translate(-50%, -50%) scaleX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  40%  { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0; }
+}
+
+.di-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(95, 168, 255, 0.045) 44%,
+    rgba(207, 230, 255, 0.085) 50%,
+    rgba(95, 168, 255, 0.045) 56%,
+    transparent 100%
+  );
+  transform: translateY(-110%);
+  animation: di-scan 2.4s 0.35s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes di-scan {
+  from { transform: translateY(-110%); }
+  to   { transform: translateY(260%); }
+}
+
+.di-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 34%, rgba(3, 5, 8, 0.8) 100%);
+}
+
+.di-grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  opacity: 0.04;
+  animation: di-grain 0.6s steps(3) infinite;
+}
+
+@keyframes di-grain {
+  0%   { transform: translate3d(0, 0, 0); }
+  33%  { transform: translate3d(-2%, 1.5%, 0); }
+  66%  { transform: translate3d(1.5%, -2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ── The mark ────────────────────────────────────────────────────────── */
+
+.di-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vw, 1.6rem);
+  padding-inline: 1.5rem;
+}
+
+/* Pushes through the opening gap rather than simply vanishing. Applied to
+   the children one at a time: .di-core must stay free of transform, filter
+   and opacity so it never becomes a stacking context — see .di-mark. */
+.di-mark,
+.di-word,
+.di-meter,
+.di-readout {
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.6s ease-out;
+}
+
+.devx-intro[data-phase="reveal"] .di-mark,
+.devx-intro[data-phase="reveal"] .di-word,
+.devx-intro[data-phase="reveal"] .di-meter,
+.devx-intro[data-phase="reveal"] .di-readout {
+  animation: none;
+  opacity: 0;
+  transform: scale(1.16);
+  filter: blur(8px);
+}
+
+/* The box is 2:1 and the square PNG is painted at 76% of its width, centred —
+   which frames the artwork band and crops the dead space above and below it.
+   Changing either number moves the crop; see the note at the top. */
+.di-mark {
+  position: relative;
+  width: min(90vw, 620px);
+  aspect-ratio: 2 / 1;
+  /* Every entrance in this block fills `backwards`, not `forwards`: the rule
+     holds the *settled* state and the keyframes reach back for the start.
+     That is what lets the reveal drop `animation: none` and have the element
+     transition out of a real value instead of snapping to a hidden one. */
+  opacity: 1;
+  animation:
+    di-mark-in 1.4s 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    di-mark-lift 5.5s 2s ease-in-out infinite;
+}
+
+/* The shutter: opens out of the seam, settling back from a slight push-in. */
+@keyframes di-mark-in {
+  0%   { opacity: 0; clip-path: inset(50% 0% 50% 0%); transform: scale(1.14); }
+  26%  { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0% 0% 0% 0%); transform: scale(1); }
+}
+
+@keyframes di-mark-lift {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50%      { transform: scale(1.018) translateY(-7px); }
+}
+
+/* The plate's edges are dissolved by two feathers, one per axis — nested
+   rather than composited, because a mask on a parent multiplies with a mask
+   on its child for free, and `mask-composite: intersect` does not survive
+   every engine (the -webkit- legacy keyword means something else).
+
+   The stops are not round numbers: they are derived from where the artwork
+   actually sits once logo.png is painted at 76% of a 2:1 box. Measured on
+   the asset, the line art occupies 14.2–93.1% across and 36.4–67.3% down the
+   square, which lands at 22.8–82.7% across and 29.4–76.3% down this box, and
+   the plate itself at 12–88% across (it overflows the box vertically). Each
+   feather therefore has to be fully clear before the artwork starts and
+   fully gone by the plate's edge — on the right that is a 35px window, which
+   is all the navy the asset leaves between the X and its own border.
+
+   .di-mark carries the horizontal feather … */
+.di-mark {
+  -webkit-mask-image: linear-gradient(to right, transparent 3%, #000 22%, #000 83%, transparent 88.5%);
+  mask-image: linear-gradient(to right, transparent 3%, #000 22%, #000 83%, transparent 88.5%);
+
+  /* The feathers deal with the plate's border; this deals with its body.
+     Screened over a near-black field, the plate's own dark corners resolve
+     back to the field and disappear, while its blue half adds light — so
+     what is left on screen is a glowing lockup rather than a photograph of
+     a rectangle. Nothing between here and .devx-intro may form a stacking
+     context or the blend would have nothing to blend with, which is why the
+     reveal below moves .di-mark and the type separately instead of
+     transforming .di-core as one. */
+  mix-blend-mode: screen;
+}
+
+/* … and the inner layer the vertical one, which runs all the way out to the
+   box edges because the plate is cropped there. */
+.di-mark-inner {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 27%, #000 79%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 27%, #000 79%, transparent 100%);
+}
+
+.di-mark-img,
+.di-mark-shine,
+.di-mark-flare {
+  position: absolute;
+  inset: 0;
+}
+
+.di-mark-img {
+  background-image: url("/logo.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 76% auto;
+}
+
+/* Current running across the lockup. A blend needs no alignment with the
+   artwork, which is why this is a blend and not a second masked copy. */
+.di-mark-shine {
+  background: linear-gradient(
+    104deg,
+    transparent 40%,
+    rgba(120, 190, 255, 0.3) 46.5%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(120, 190, 255, 0.3) 53.5%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  /* Without this the band tiles and reads as stripes rather than one pass. */
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  /* `backwards` parks the band off the left edge during the delay, so no
+     separate fade-in is needed to keep it hidden. */
+  animation: di-shine 2.9s 1.05s linear infinite backwards;
+}
+
+@keyframes di-shine {
+  from { background-position: 190% 0; }
+  to   { background-position: -90% 0; }
+}
+
+/* The handoff: one bloom just before the field splits. */
+.di-mark-flare {
+  background: radial-gradient(
+    ellipse 60% 48% at 50% 50%,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(159, 206, 255, 0.55) 40%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  filter: blur(4px);
+  animation: di-flare 1.1s 1.75s ease-out forwards;
+}
+
+@keyframes di-flare {
+  0%   { opacity: 0; transform: scale(0.92); }
+  32%  { opacity: 0.8; transform: scale(1.03); }
+  100% { opacity: 0.22; transform: scale(1.08); }
+}
+
+/* ── Wordmark, meter, readout ────────────────────────────────────────── */
+
+.di-word {
+  font-family: var(--font-syne);
+  font-weight: 800;
+  font-size: clamp(1rem, 3.2vw, 1.9rem);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #eaf4ff;
+  text-shadow: 0 0 26px rgba(95, 168, 255, 0.5);
+  letter-spacing: 0.34em;
+  /* Letter-spacing pads the last glyph; pull it back so the line stays
+     optically centred under the mark. */
+  margin-inline-end: -0.34em;
+  opacity: 1;
+  animation: di-word 1.05s 1.05s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes di-word {
+  0%   { opacity: 0; letter-spacing: 0.66em; clip-path: inset(0 100% 0 0); filter: blur(9px); }
+  100% { opacity: 1; letter-spacing: 0.34em; clip-path: inset(0 0 0 0);    filter: blur(0); }
+}
+
+[dir="rtl"] .di-word {
+  animation-name: di-word-rtl;
+}
+
+@keyframes di-word-rtl {
+  0%   { opacity: 0; letter-spacing: 0.66em; clip-path: inset(0 0 0 100%); filter: blur(9px); }
+  100% { opacity: 1; letter-spacing: 0.34em; clip-path: inset(0 0 0 0);    filter: blur(0); }
+}
+
+.di-meter {
+  position: relative;
+  width: min(52vw, 290px);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(95, 168, 255, 0.14);
+  overflow: hidden;
+  opacity: 1;
+  animation: di-rise 0.6s 1.25s ease-out backwards;
+}
+
+.di-meter-fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(1);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #15396e 0%, #2f6fe4 45%, #9ecbff 100%);
+  box-shadow: 0 0 14px rgba(95, 168, 255, 0.7);
+  /* Ends with the hold, alongside the counter it mirrors. */
+  animation: di-meter 2.2s 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+[dir="rtl"] .di-meter-fill { transform-origin: right center; }
+
+@keyframes di-meter {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.di-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-dm-sans);
+  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: rgba(159, 206, 255, 0.6);
+  opacity: 1;
+  animation: di-rise 0.6s 1.45s ease-out backwards;
+}
+
+.di-readout-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.22em;
+  color: #cfe6ff;
+}
+
+@keyframes di-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.di-skip {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(1.3rem, 4vw, 2.6rem);
+  inset-inline-end: clamp(1.3rem, 4vw, 2.6rem);
+  padding: 0.55rem 1.15rem;
+  border: 1px solid rgba(95, 168, 255, 0.26);
+  border-radius: 999px;
+  background: rgba(10, 26, 51, 0.5);
+  backdrop-filter: blur(6px);
+  color: rgba(207, 230, 255, 0.78);
+  font-family: var(--font-dm-sans);
+  font-size: 0.6rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 1;
+  animation: di-rise 0.5s 1.1s ease-out backwards;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+
+.di-skip:hover {
+  color: #fff;
+  border-color: rgba(95, 168, 255, 0.6);
+  background: rgba(21, 57, 110, 0.65);
+}
+
+.di-skip:focus-visible {
+  outline: 2px solid rgba(95, 168, 255, 0.8);
+  outline-offset: 3px;
+}
+
+/* `animation: none` is load-bearing here: a forwards fill would otherwise
+   pin opacity at 1 and the button would ride the curtain up. */
+.devx-intro[data-phase="reveal"] .di-skip {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+
+@media (max-width: 640px) {
+  .di-grain { display: none; }
+  .di-ring { width: 78vw; }
+  .di-word { letter-spacing: 0.26em; margin-inline-end: -0.26em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devx-intro,
+  .devx-intro * { animation: none !important; }
+
+  .di-mark { opacity: 1; clip-path: none; }
+  .di-word,
+  .di-meter,
+  .di-readout,
+  .di-skip { opacity: 1; }
+  .di-word { letter-spacing: 0.34em; }
+  .di-meter-fill { transform: scaleX(1); }
+  .di-bloom { opacity: 0.5; }
+  .di-grid { opacity: 1; }
+  .di-mark-shine,
+  .di-mark-flare,
+  .di-seam,
+  .di-scan,
+  .di-grain,
+  .di-ring { display: none; }
+
+  /* No push-in, no blur, no parting — the field simply fades. */
+  html:has(.devx-intro[data-phase="hold"]) #site-shell { transform: none; filter: none; }
+  #site-shell { transition: none; }
+  .di-panel { transition: opacity 0.35s linear; }
+  .devx-intro[data-phase="reveal"] .di-panel { transform: none !important; opacity: 0; }
+  .devx-intro[data-phase="reveal"] .di-core { transform: none; filter: none; }
+}
