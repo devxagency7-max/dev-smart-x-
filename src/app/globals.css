@@ -959,8 +959,12 @@ select option {
 
 .bf-mark {
   position: relative;
-  width: min(120vw, 1180px);
-  aspect-ratio: 1 / 1;
+  /* Sized by the artwork itself: logo-mark.png is cropped to the mark, so
+     this box IS the mark — no transparent margin to guess at. The old asset
+     sat 3.6% right and 1.9% low on its own square canvas, and every layer
+     masked with it inherited that bias. */
+  width: min(95.5vw, 940px);
+  aspect-ratio: 1019 / 400; /* the asset's own pixel ratio */
   animation: bf-drift 28s ease-in-out infinite;
   will-change: transform;
 }
@@ -968,8 +972,8 @@ select option {
 .bf-layer {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: url("/logo-transparent.png");
-  mask-image: url("/logo-transparent.png");
+  -webkit-mask-image: url("/logo-mark.png");
+  mask-image: url("/logo-mark.png");
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -1024,8 +1028,8 @@ select option {
 
 @keyframes bf-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33%      { transform: translate3d(-1.2%, 1.4%, 0) scale(1.025); }
-  66%      { transform: translate3d(1.4%, -1%, 0) scale(0.985); }
+  33%      { transform: translate3d(-1.2%, 3.6%, 0) scale(1.025); }
+  66%      { transform: translate3d(1.4%, -2.6%, 0) scale(0.985); }
 }
 
 @media (max-width: 767px) {
@@ -1153,8 +1157,8 @@ select option {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(92vw, 820px);
-  aspect-ratio: 1 / 1;
+  width: min(73.2vw, 653px);
+  aspect-ratio: 1019 / 400;
   transform: translate(-50%, -50%);
   opacity: 0.09;
   pointer-events: none;
@@ -1164,8 +1168,8 @@ select option {
 .film-logo-layer {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: url("/logo-transparent.png");
-  mask-image: url("/logo-transparent.png");
+  -webkit-mask-image: url("/logo-mark.png");
+  mask-image: url("/logo-mark.png");
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -1447,13 +1451,13 @@ select option {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(135vw, 1500px);
-  aspect-ratio: 1 / 1;
+  width: min(107.5vw, 1194px);
+  aspect-ratio: 1019 / 400;
   margin: -0.5px;
   transform: translate(-50%, -50%);
   background: linear-gradient(150deg, rgba(95, 168, 255, 0.7), rgba(47, 111, 228, 0.35));
-  -webkit-mask-image: url("/logo-transparent.png");
-  mask-image: url("/logo-transparent.png");
+  -webkit-mask-image: url("/logo-mark.png");
+  mask-image: url("/logo-mark.png");
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -1785,10 +1789,11 @@ select option {
   .fv { animation: none; }
 }
 
-/* The mark behind the hero was scaled past the viewport on a phone, so only
-   fragments of it showed and it read as noise rather than as the logo. */
+/* Full width of the artwork, not a crop: on a phone the mark is the only
+   thing behind the type, and a severed "X" reads as broken rather than as
+   bleed. 96vw leaves it centred with a hair of margin each side. */
 @media (max-width: 767px) {
-  .bf-mark { width: 116vw; }
+  .bf-mark { width: 96vw; }
 }
 
 /* ── Brand intro ──────────────────────────────────────────────────────────
@@ -1801,7 +1806,7 @@ select option {
 
    1. logo.png is NOT transparent — it is the full lockup on its own navy
       gradient. So it cannot be used as a CSS mask the way .ambient-mark and
-      .bf-layer use logo-transparent.png. It is painted as a plate instead,
+      .bf-layer use logo-mark.png. It is painted as a plate instead,
       cropped to the artwork with background-size, its rectangle dissolved by
       a two-axis feather mask, and lit by blend-mode layers stacked on top —
       which need no pixel alignment, unlike a mask would.
