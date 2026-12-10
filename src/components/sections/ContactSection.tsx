@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { createLead } from "@/lib/data-service";
+import { createLead, SubmissionError } from "@/lib/data-service";
 import { Mail, Phone, MapPin, Send, MessageCircle } from "lucide-react";
 
 const contactSchema = z.object({
@@ -55,7 +55,10 @@ export default function ContactSection({ settings }: ContactSectionProps) {
       setFeedback({ type: "success", text: t("success") });
       reset();
     } catch (error) {
-      setFeedback({ type: "error", text: t("error") });
+      // The API explains refusals (validation, rate limit) — show that rather
+      // than a generic failure the visitor cannot act on.
+      const detail = error instanceof SubmissionError ? error.message : "";
+      setFeedback({ type: "error", text: detail || t("error") });
     } finally {
       setIsSending(false);
     }

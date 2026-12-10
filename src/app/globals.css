@@ -1032,14 +1032,34 @@ select option {
   66%      { transform: translate3d(1.4%, -2.6%, 0) scale(0.985); }
 }
 
+/* HUD corner brackets — the "frame" half of the frame. */
+.bf-bracket {
+  position: absolute;
+  width: clamp(28px, 5vw, 62px);
+  height: clamp(28px, 5vw, 62px);
+  border: 1px solid rgba(95, 168, 255, 0.22);
+  animation: bf-bracket-breathe 5s ease-in-out infinite;
+}
+.bf-bracket-tl { top: 24px; left: 24px; border-right: 0; border-bottom: 0; }
+.bf-bracket-tr { top: 24px; right: 24px; border-left: 0; border-bottom: 0; animation-delay: 0.4s; }
+.bf-bracket-bl { bottom: 24px; left: 24px; border-right: 0; border-top: 0; animation-delay: 0.8s; }
+.bf-bracket-br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; animation-delay: 1.2s; }
+
+@keyframes bf-bracket-breathe {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.9; }
+}
+
 @media (max-width: 767px) {
   .bf-pulse { display: none; }
+  .bf-bracket { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bf-mark,
   .bf-sweep,
-  .bf-pulse { animation: none; }
+  .bf-pulse,
+  .bf-bracket { animation: none; }
   .bf-sweep { opacity: 0.25; background-position: 40% 0; }
 }
 

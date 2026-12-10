@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay, EffectFade } from "swiper/modules";
 import { Star, X, CheckCircle, MessageSquarePlus } from "lucide-react";
-import { createTestimonial } from "@/lib/data-service";
+import { createTestimonial, SubmissionError } from "@/lib/data-service";
 
 // Import Swiper styles
 import "swiper/css";
@@ -27,15 +27,24 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ author: "", company: "", rating: 5, text: "" });
   const [hoverRating, setHoverRating] = useState(0);
+  const [submitError, setSubmitError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.author.trim() || !form.company.trim() || !form.text.trim()) return;
     setSubmitting(true);
+    setSubmitError("");
     try {
       await createTestimonial(form);
       setSubmitted(true);
       setForm({ author: "", company: "", rating: 5, text: "" });
+    } catch (error) {
+      // Previously a failed submit silently did nothing.
+      setSubmitError(
+        error instanceof SubmissionError
+          ? error.message
+          : "Could not submit your review. Please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -278,6 +287,12 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
                       placeholder={isRtl ? "اكتب رأيك في تجربتك معنا..." : "Tell us about your experience..."}
                     />
                   </div>
+
+                  {submitError && (
+                    <p className="text-red-400 text-sm font-dm-sans leading-relaxed" role="alert">
+                      {submitError}
+                    </p>
+                  )}
 
                   <button
                     type="submit"

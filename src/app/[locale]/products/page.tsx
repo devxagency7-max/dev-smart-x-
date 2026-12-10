@@ -1,67 +1,11 @@
 "use client";
 
+import { useMemo } from "react";
 import { useLocale } from "next-intl";
+import { useRealtimeCollection } from "@/lib/useRealtimeCollection";
+import { DEFAULT_PRODUCTS, type Product } from "@/lib/products-service";
 import { motion } from "framer-motion";
 import { ExternalLink, CheckCircle, Zap, Clock, Rocket } from "lucide-react";
-
-const PRODUCTS = [
-  {
-    id: "contractai",
-    name_en: "ContractAI",
-    name_ar: "ContractAI",
-    status: "Live",
-    desc_en: "Intelligent legal contract analysis platform powered by LLMs. Upload any PDF contract and get instant risk analysis, clause extraction, and compliance flags within seconds.",
-    desc_ar: "منصة تحليل العقود القانونية الذكية المدعومة بنماذج اللغة الكبيرة. قم بتحميل أي عقد PDF واحصل على تحليل فوري للمخاطر واستخراج البنود وتنبيهات الامتثال في ثوانٍ.",
-    features_en: ["PDF & Word document parsing", "Risk clause detection", "Multi-language support (AR/EN)", "Exportable reports", "Secure cloud storage"],
-    features_ar: ["تحليل مستندات PDF وWord", "كشف البنود الخطرة", "دعم اللغات (عربي/إنجليزي)", "تقارير قابلة للتصدير", "تخزين سحابي آمن"],
-    image: "/products/contractai.jpg",
-    demo: "https://contractai.devsmartx.com",
-    tech: ["Next.js", "Python", "LangChain", "Llama-3", "Pinecone"],
-    color: "from-blue-600/20 to-cyan-500/10",
-  },
-  {
-    id: "visionguard",
-    name_en: "VisionGuard",
-    name_ar: "VisionGuard",
-    status: "Live",
-    desc_en: "Real-time computer vision safety monitoring for industrial environments. Detect PPE violations, unauthorized access, and safety incidents automatically via CCTV cameras.",
-    desc_ar: "مراقبة السلامة بالرؤية الحاسوبية في الوقت الفعلي للبيئات الصناعية. اكتشف مخالفات معدات الحماية والدخول غير المصرح به وحوادث السلامة تلقائياً عبر كاميرات المراقبة.",
-    features_en: ["YOLOv8 PPE detection", "Real-time alerts", "Dashboard analytics", "Multi-camera support", "< 250ms latency"],
-    features_ar: ["كشف معدات الحماية بـ YOLOv8", "تنبيهات فورية", "لوحة تحليلات", "دعم كاميرات متعددة", "زمن استجابة أقل من 250 مللي ثانية"],
-    image: "/products/visionguard.jpg",
-    demo: "https://visionguard.devsmartx.com",
-    tech: ["Python", "YOLOv8", "PyTorch", "WebSockets", "Docker"],
-    color: "from-purple-600/20 to-blue-500/10",
-  },
-  {
-    id: "recruitx",
-    name_en: "RecruitX",
-    name_ar: "RecruitX",
-    status: "Beta",
-    desc_en: "AI-powered CV screening and candidate matching engine. Process thousands of resumes, match skills semantically, and schedule interviews automatically.",
-    desc_ar: "محرك فرز السير الذاتية ومطابقة المرشحين بالذكاء الاصطناعي. معالجة آلاف السير الذاتية ومطابقة المهارات دلالياً وجدولة المقابلات تلقائياً.",
-    features_en: ["Semantic skill matching", "Bulk CV processing", "ATS integration", "Interview scheduling", "Bias-free ranking"],
-    features_ar: ["مطابقة دلالية للمهارات", "معالجة جماعية للسير الذاتية", "تكامل مع أنظمة التتبع", "جدولة المقابلات", "تصنيف خالٍ من التحيز"],
-    image: "/products/recruitx.jpg",
-    demo: "https://recruitx.devsmartx.com",
-    tech: ["React", "FastAPI", "OpenAI Embeddings", "PostgreSQL"],
-    color: "from-emerald-600/20 to-teal-500/10",
-  },
-  {
-    id: "erpcorex",
-    name_en: "ERPCoreX",
-    name_ar: "ERPCoreX",
-    status: "Coming Soon",
-    desc_en: "Next-generation cloud ERP platform built for Middle Eastern enterprises. Full Arabic RTL support, multi-currency, and AI-driven forecasting built-in from day one.",
-    desc_ar: "منصة ERP سحابية من الجيل التالي مبنية للمؤسسات في الشرق الأوسط. دعم كامل للعربية RTL، وعملات متعددة، وتنبؤ مدعوم بالذكاء الاصطناعي من اليوم الأول.",
-    features_en: ["Full Arabic RTL support", "Multi-currency & VAT", "AI demand forecasting", "Custom module builder", "Cloud-native auto-scaling"],
-    features_ar: ["دعم كامل للعربية RTL", "عملات متعددة وضريبة القيمة المضافة", "تنبؤ بالطلب بالذكاء الاصطناعي", "منشئ وحدات مخصص", "توسع تلقائي سحابي"],
-    image: "/products/erpcorex.jpg",
-    demo: null,
-    tech: ["ASP.NET Core", "React", "PostgreSQL", "Azure", "Docker"],
-    color: "from-orange-600/20 to-amber-500/10",
-  },
-];
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ComponentType<any> }> = {
   Live: { label: "Live", color: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20", icon: Zap },
@@ -77,6 +21,14 @@ const fadeUp = {
 export default function ProductsPage() {
   const locale = useLocale();
   const isRtl = locale === "ar";
+
+  // Products are managed from the admin console; the seed array is the
+  // fallback for Mock Mode and the first render before Firestore responds.
+  const live = useRealtimeCollection<Product>("products", DEFAULT_PRODUCTS);
+  const products = useMemo(
+    () => [...live].sort((a, b) => (a.order ?? 999) - (b.order ?? 999)),
+    [live]
+  );
 
   return (
     <main className="min-h-screen bg-transparent pt-28 pb-24 px-6 overflow-x-hidden">
@@ -110,8 +62,8 @@ export default function ProductsPage() {
 
         {/* Products grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {PRODUCTS.map((product, i) => {
-            const status = STATUS_CONFIG[product.status];
+          {products.map((product, i) => {
+            const status = STATUS_CONFIG[product.status] ?? STATUS_CONFIG.Live;
             const StatusIcon = status.icon;
 
             return (

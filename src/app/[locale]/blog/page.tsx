@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BLOG_POSTS } from "@/lib/blog-data";
+import { getPublishedBlogPosts } from "@/lib/blog-service";
 import { ArrowRight } from "lucide-react";
 
 interface BlogPageProps {
@@ -36,6 +36,9 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const { locale } = await params;
   const isAr = locale === "ar";
 
+  // Articles now come from the CMS; drafts are filtered out server-side.
+  const posts = await getPublishedBlogPosts();
+
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -50,7 +53,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
     name: isAr ? "مدونة DevSmartX" : "DevSmartX Blog",
     url: `https://devsmartx.com/${locale}/blog`,
     publisher: { "@type": "Organization", name: "DevSmartX", url: "https://devsmartx.com" },
-    blogPost: BLOG_POSTS.map(p => ({
+    blogPost: posts.map(p => ({
       "@type": "BlogPosting",
       headline: isAr ? p.title_ar : p.title_en,
       url: `https://devsmartx.com/${locale}/blog/${p.slug}`,
@@ -84,13 +87,26 @@ export default async function BlogPage({ params }: BlogPageProps) {
           </p>
         </div>
 
+        {posts.length === 0 && (
+          <p className="text-center text-white/40 font-dm-sans py-12">
+            {isAr ? "لا توجد مقالات منشورة بعد." : "No articles published yet."}
+          </p>
+        )}
+
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BLOG_POSTS.map(post => (
+          {posts.map(post => (
             <Link
               key={post.slug}
               href={`/${locale}/blog/${post.slug}`}
               className="group flex flex-col gap-3 p-6 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-brand-cyan/40 hover:bg-white/[0.04] transition-all duration-300"
             >
+              {post.coverImage && (
+                <img
+                  src={post.coverImage}
+                  alt=""
+                  className="w-full h-36 object-cover rounded-xl border border-white/10 mb-1"
+                />
+              )}
               <span className="text-[10px] font-bold font-syne uppercase tracking-wider text-brand-cyan">{post.category}</span>
               <h2 className="font-syne font-black text-lg text-white leading-snug group-hover:text-brand-cyan transition-colors">
                 {isAr ? post.title_ar : post.title_en}
