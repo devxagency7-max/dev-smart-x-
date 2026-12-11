@@ -153,12 +153,14 @@ html.lenis, html.lenis body { height: auto; }
 .glassmorphism {
   background: rgba(3, 5, 8, 0.8);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .glass-panel {
   background: rgba(8, 18, 32, 0.55);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 60px rgba(0,0,0,0.35);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
