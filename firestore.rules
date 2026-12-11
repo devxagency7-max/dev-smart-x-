@@ -1,52 +1,84 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // ── Public read-only collections ─────────────────────────────────────
-    // Anyone (no auth) can READ these collections (website public pages)
+
+    // Only accounts carrying the `admin` custom claim may write content.
+    // Being merely signed in is NOT enough — that was the old rule, and it meant
+    // any account in the Firebase project could rewrite the whole website.
+    // Claims are granted with: node scripts/manage-admin.mjs grant <email>
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // ── Public read, admin write ─────────────────────────────────────────
     match /settings/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /site_config/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /services/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /projects/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /clients/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
-    }
-    match /testimonials/{docId} {
-      allow read: if true;
-      // Anyone can submit a review (public feedback form); only admins can edit/approve/delete
-      allow create: if true;
-      allow update, delete: if request.auth != null;
+      allow write: if isAdmin();
     }
     match /team/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /products/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    // ── Admin push notification tokens ───────────────────────────────────
-    // Only authenticated admins can register/remove their device tokens
-    match /adminPushTokens/{tokenId} {
-      allow read, write, delete: if request.auth != null;
+    // ── Blog ─────────────────────────────────────────────────────────────
+    // Published posts are world-readable; drafts stay admin-only. Public
+    // queries must therefore filter on `published == true`.
+    match /blog/{docId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
     }
 
-    // ── Leads (Contact Form) ─────────────────────────────────────────────
-    // Anyone can CREATE a lead (contact form submit)
-    // Only authenticated admins can read / update leads
+    // ── Testimonials ─────────────────────────────────────────────────────
+    // Submissions arrive through /api/reviews (validated + rate limited) using
+    // the Admin SDK, so direct client creates are closed.
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Leads ────────────────────────────────────────────────────────────
+    // Written exclusively by /api/leads via the Admin SDK. Nothing in the
+    // browser may create, read, or enumerate leads.
     match /leads/{docId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow create: if false;
+      allow read, update, delete: if isAdmin();
     }
+
+    // ── Admin push tokens ────────────────────────────────────────────────
+    match /adminPushTokens/{tokenId} {
+      allow read, write, delete: if isAdmin();
+    }
+
+    // ── Audit log ────────────────────────────────────────────────────────
+    // Append-only history of admin content changes: admins may read and add
+    // entries, but never rewrite or erase them.
+    match /auditLog/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Anything not matched above is denied by default.
   }
 }

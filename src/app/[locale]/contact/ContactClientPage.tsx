@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { createLead } from "@/lib/data-service";
+import { createLead, SubmissionError } from "@/lib/data-service";
 import {
   Mail, Phone, MapPin, MessageSquare, CheckCircle,
   Send, Clock, Loader2
@@ -33,6 +33,7 @@ export default function ContactClientPage({ settings }: { settings: any }) {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [errorText, setErrorText] = useState("");
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -51,8 +52,12 @@ export default function ContactClientPage({ settings }: { settings: any }) {
     try {
       await createLead({ ...form, locale });
       setStatus("success");
+      setErrorText("");
       setForm({ name: "", email: "", company: "", phone: "", service: "", message: "" });
-    } catch {
+    } catch (error) {
+      // Show the server's reason (validation, rate limit) when it gave one.
+      setErrorText(error instanceof SubmissionError ? error.message : "");
+      if (error instanceof SubmissionError && error.fields) setErrors(error.fields);
       setStatus("error");
     }
   };
@@ -225,8 +230,11 @@ export default function ContactClientPage({ settings }: { settings: any }) {
 
                     {/* Error */}
                     {status === "error" && (
-                      <p className="text-red-400 text-sm font-dm-sans text-center">
-                        {isRtl ? "فشل الإرسال. يرجى المحاولة مرة أخرى." : "Failed to send. Please try again or contact us via WhatsApp."}
+                      <p className="text-red-400 text-sm font-dm-sans text-center leading-relaxed">
+                        {errorText ||
+                          (isRtl
+                            ? "فشل الإرسال. يرجى المحاولة مرة أخرى."
+                            : "Failed to send. Please try again or contact us via WhatsApp.")}
                       </p>
                     )}
 

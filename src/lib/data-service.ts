@@ -62,7 +62,8 @@ const DEFAULT_SITE_CONFIG = {
   enableAICore: true,
   enableTestimonials: true,
   enableClients: true,
-  maintenanceMode: false
+  maintenanceMode: false,
+  maintenanceMessage: ""
 };
 
 const DEFAULT_SERVICES = [
@@ -357,7 +358,7 @@ export const getServices = async (): Promise<typeof DEFAULT_SERVICES> => {
 
 export const saveService = async (id: string, data: any) => {
   if (isFirebaseActive) {
-    await setDoc(doc(db, "services", id), data);
+    await setDoc(doc(db, "services", id), data, { merge: true });
   } else {
     const list = getStorageItem("services", DEFAULT_SERVICES);
     const index = list.findIndex((item: any) => item.id === id);
@@ -409,7 +410,7 @@ export const getProjectById = async (id: string): Promise<typeof DEFAULT_PROJECT
 export const saveProject = async (id: string, data: any) => {
   const project = normalizeProject({ ...data, id });
   if (isFirebaseActive) {
-    await setDoc(doc(db, "projects", id), project);
+    await setDoc(doc(db, "projects", id), project, { merge: true });
   } else {
     const list = getStorageItem("projects", DEFAULT_PROJECTS);
     const index = list.findIndex((item: any) => item.id === id);
@@ -447,7 +448,7 @@ export const getClients = async (): Promise<typeof DEFAULT_CLIENTS> => {
 
 export const saveClient = async (id: string, data: any) => {
   if (isFirebaseActive) {
-    await setDoc(doc(db, "clients", id), data);
+    await setDoc(doc(db, "clients", id), data, { merge: true });
   } else {
     const list = getStorageItem("clients", DEFAULT_CLIENTS);
     const index = list.findIndex((item: any) => item.id === id);
@@ -483,32 +484,53 @@ export const getTestimonials = async (): Promise<typeof DEFAULT_TESTIMONIALS> =>
   return getStorageItem("testimonials", DEFAULT_TESTIMONIALS);
 };
 
-export const createTestimonial = async (data: any) => {
+/**
+ * Submits a public review.
+ *
+ * Goes through /api/reviews rather than writing to Firestore from the browser:
+ * the route validates the payload, rate limits by IP, forces `approved: false`,
+ * and raises the admin notification server-side. Firestore rules now reject
+ * direct client creates, so this is the only path in.
+ */
+export const createTestimonial = async (data: {
+  author: string;
+  company?: string;
+  text: string;
+  rating?: number;
+}) => {
+  if (isFirebaseActive) {
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, website: "" }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new SubmissionError(payload.error || "Could not submit your review.", payload.fields);
+    }
+    return payload;
+  }
+
   const id = `rev_${Date.now()}`;
   const entry = {
     id,
     author: data.author,
-    company: data.company,
+    company: data.company || "",
     text_en: data.text,
     text_ar: data.text,
-    rating: data.rating,
+    rating: data.rating ?? 5,
     photo: "",
     approved: false,
   };
-  if (isFirebaseActive) {
-    await setDoc(doc(db, "testimonials", id), entry);
-    notifyAdmin("New Review Submitted", `${entry.author || "Someone"} left a review pending approval`, "/admin?tab=testimonials");
-  } else {
-    const list = getStorageItem("testimonials", DEFAULT_TESTIMONIALS);
-    list.push(entry);
-    setStorageItem("testimonials", list);
-  }
+  const list = getStorageItem("testimonials", DEFAULT_TESTIMONIALS);
+  list.push(entry);
+  setStorageItem("testimonials", list);
   return entry;
 };
 
 export const saveTestimonial = async (id: string, data: any) => {
   if (isFirebaseActive) {
-    await setDoc(doc(db, "testimonials", id), data);
+    await setDoc(doc(db, "testimonials", id), data, { merge: true });
   } else {
     const list = getStorageItem("testimonials", DEFAULT_TESTIMONIALS);
     const index = list.findIndex((item: any) => item.id === id);
@@ -546,7 +568,7 @@ export const getTeam = async (): Promise<typeof DEFAULT_TEAM> => {
 
 export const saveTeam = async (id: string, data: any) => {
   if (isFirebaseActive) {
-    await setDoc(doc(db, "team", id), data);
+    await setDoc(doc(db, "team", id), data, { merge: true });
   } else {
     const list = getStorageItem("team", DEFAULT_TEAM);
     const index = list.findIndex((item: any) => item.id === id);
@@ -581,43 +603,93 @@ export const getLeads = async (): Promise<any[]> => {
   return getStorageItem("leads", []);
 };
 
-export const createLead = async (data: any) => {
+/** Thrown by the public submission helpers so forms can show field-level errors. */
+export class SubmissionError extends Error {
+  fields?: Record<string, string>;
+  constructor(message: string, fields?: Record<string, string>) {
+    super(message);
+    this.name = "SubmissionError";
+    this.fields = fields;
+  }
+}
+
+/**
+ * Submits the contact form.
+ *
+ * Goes through /api/leads so the payload is validated and rate limited, and so
+ * the admin push notification is raised server-side. Firestore rules reject
+ * direct client creates on `leads`.
+ */
+export const createLead = async (data: Record<string, any>) => {
+  if (isFirebaseActive) {
+    const res = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ website: "", ...data }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new SubmissionError(payload.error || "Could not send your message.", payload.fields);
+    }
+    return payload;
+  }
+
   const lead = {
     ...data,
     id: `lead_${Date.now()}`,
+    status: "new",
+    notes: "",
     createdAt: new Date().toISOString(),
-    read: false
+    read: false,
   };
-
-  if (isFirebaseActive) {
-    await setDoc(doc(db, "leads", lead.id), lead);
-    notifyAdmin("New Project Request", `${lead.name || "Someone"} sent a project inquiry`, "/admin?tab=leads");
-  } else {
-    const list = getStorageItem("leads", []);
-    list.unshift(lead);
-    setStorageItem("leads", list);
-  }
+  const list = getStorageItem("leads", []);
+  list.unshift(lead);
+  setStorageItem("leads", list);
   return lead;
 };
 
-const notifyAdmin = (title: string, body: string, url?: string) => {
-  if (typeof window === "undefined") return;
-  fetch("/api/notify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, body, url }),
-  }).catch((e) => console.error("Push notify failed:", e));
+/** Lead pipeline stages, in order. */
+export const LEAD_STATUSES = ["new", "contacted", "quoted", "won", "lost"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+const patchMockLead = (id: string, patch: Record<string, any>) => {
+  const list = getStorageItem("leads", []);
+  const index = list.findIndex((item: any) => item.id === id);
+  if (index !== -1) {
+    list[index] = { ...list[index], ...patch };
+    setStorageItem("leads", list);
+  }
 };
 
-export const markLeadAsRead = async (id: string) => {
+/** Applies a partial update to one lead (read flag, pipeline status, notes). */
+export const updateLead = async (id: string, patch: Record<string, any>) => {
   if (isFirebaseActive) {
-    await updateDoc(doc(db, "leads", id), { read: true });
+    await updateDoc(doc(db, "leads", id), patch);
   } else {
-    const list = getStorageItem("leads", []);
-    const index = list.findIndex((item: any) => item.id === id);
-    if (index !== -1) {
-      list[index].read = true;
-      setStorageItem("leads", list);
-    }
+    patchMockLead(id, patch);
   }
+};
+
+export const markLeadAsRead = async (id: string) => updateLead(id, { read: true });
+
+export const setLeadRead = async (id: string, read: boolean) => updateLead(id, { read });
+
+export const setLeadStatus = async (id: string, status: LeadStatus) =>
+  updateLead(id, { status, read: true });
+
+export const setLeadNotes = async (id: string, notes: string) => updateLead(id, { notes });
+
+export const deleteLead = async (id: string) => {
+  if (isFirebaseActive) {
+    await deleteDoc(doc(db, "leads", id));
+  } else {
+    setStorageItem("leads", getStorageItem("leads", []).filter((l: any) => l.id !== id));
+  }
+};
+
+/** Marks every currently-unread lead as read in one pass. */
+export const markAllLeadsRead = async (leads: any[]) => {
+  const unread = leads.filter((l) => !l.read);
+  await Promise.all(unread.map((l) => updateLead(l.id, { read: true })));
+  return unread.length;
 };

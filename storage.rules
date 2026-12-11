@@ -2,13 +2,14 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    function signedIn() {
-      return request.auth != null;
+    // Matches firestore.rules: a signed-in account is not an admin account.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     match /cms/{folder}/{fileName} {
       allow read: if true;
-      allow write: if signedIn()
+      allow write: if isAdmin()
         && request.resource.size < 10 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
           || request.resource.contentType == 'application/pdf');

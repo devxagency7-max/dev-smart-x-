@@ -1,0 +1,227 @@
+/**
+ * Light theme for the admin console only.
+ *
+ * The dashboard is written in dark-first Tailwind utilities (`text-white`,
+ * `bg-white/5`, `border-white/10`, ...). Rather than rewriting every class with
+ * a `dark:` variant, this sheet remaps those utilities when
+ * `html[data-admin-theme="light"]` is set. It is imported from the admin layout
+ * alone, so the public site is untouched.
+ *
+ * Opacity steps are collapsed into three ink levels on purpose — the dark
+ * theme's many white/NN shades only need primary / secondary / muted contrast
+ * once the background is light.
+ */
+
+html[data-admin-theme="light"] {
+  /* Tailwind v4 resolves bg-background-dark to this variable, so re-pointing
+     it here flips every surface that uses the token. */
+  --color-background-dark: #eef2f8;
+  --color-glass-bg: rgba(255, 255, 255, 0.9);
+  --color-glass-border: rgba(10, 26, 51, 0.1);
+
+  --admin-ink: #0b1f3a;
+  --admin-ink-secondary: rgba(11, 31, 58, 0.72);
+  --admin-ink-muted: rgba(11, 31, 58, 0.48);
+  --admin-ink-faint: rgba(11, 31, 58, 0.32);
+  --admin-surface: #ffffff;
+  --admin-surface-sunken: #f6f8fc;
+  --admin-border: rgba(10, 26, 51, 0.12);
+  --admin-border-strong: rgba(10, 26, 51, 0.2);
+
+  color-scheme: light;
+  background-color: var(--color-background-dark);
+}
+
+html[data-admin-theme="light"] body {
+  background-color: var(--color-background-dark);
+  color: var(--admin-ink);
+}
+
+/* ── Panels and raised surfaces ─────────────────────────────────────────── */
+
+html[data-admin-theme="light"] .glass-panel {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  box-shadow: 0 1px 2px rgba(10, 26, 51, 0.04), 0 12px 32px rgba(10, 26, 51, 0.06);
+}
+
+html[data-admin-theme="light"] .glass-panel:hover {
+  border-color: rgba(47, 111, 228, 0.3);
+  box-shadow: 0 1px 2px rgba(10, 26, 51, 0.05), 0 12px 32px rgba(10, 26, 51, 0.09);
+}
+
+/* The drawer, bottom nav, and confirm dialog use literal hex backgrounds. */
+html[data-admin-theme="light"] .bg-\[\#070f1c\],
+html[data-admin-theme="light"] .bg-\[\#070f1c\]\/95,
+html[data-admin-theme="light"] .bg-\[\#0b1f3a\],
+html[data-admin-theme="light"] .bg-\[\#0c1622\] {
+  background-color: var(--admin-surface) !important;
+}
+
+/* ── Text ───────────────────────────────────────────────────────────────── */
+
+html[data-admin-theme="light"] .text-white {
+  color: var(--admin-ink);
+}
+
+html[data-admin-theme="light"] .text-white\/90,
+html[data-admin-theme="light"] .text-white\/80,
+html[data-admin-theme="light"] .text-white\/70,
+html[data-admin-theme="light"] .text-white\/65,
+html[data-admin-theme="light"] .text-white\/60 {
+  color: var(--admin-ink-secondary);
+}
+
+html[data-admin-theme="light"] .text-white\/55,
+html[data-admin-theme="light"] .text-white\/50,
+html[data-admin-theme="light"] .text-white\/45,
+html[data-admin-theme="light"] .text-white\/40 {
+  color: var(--admin-ink-muted);
+}
+
+html[data-admin-theme="light"] .text-white\/35,
+html[data-admin-theme="light"] .text-white\/30,
+html[data-admin-theme="light"] .text-white\/25,
+html[data-admin-theme="light"] .text-white\/20 {
+  color: var(--admin-ink-faint);
+}
+
+html[data-admin-theme="light"] .hover\:text-white:hover {
+  color: var(--admin-ink);
+}
+
+/* Keep the cyan accent legible against white. */
+html[data-admin-theme="light"] .text-brand-cyan {
+  color: #1d5fd0;
+}
+
+html[data-admin-theme="light"] .bg-brand-cyan {
+  background-color: #1d5fd0;
+}
+
+html[data-admin-theme="light"] .text-brand-navy {
+  color: #ffffff;
+}
+
+html[data-admin-theme="light"] .bg-brand-cyan.text-brand-navy,
+html[data-admin-theme="light"] .bg-brand-cyan .text-brand-navy {
+  color: #ffffff;
+}
+
+html[data-admin-theme="light"] .hover\:bg-white:hover {
+  background-color: #0b1f3a;
+  color: #ffffff;
+}
+
+/* ── Fills ──────────────────────────────────────────────────────────────── */
+
+html[data-admin-theme="light"] .bg-white\/5,
+html[data-admin-theme="light"] .bg-white\/\[0\.02\],
+html[data-admin-theme="light"] .bg-white\/\[0\.01\] {
+  background-color: var(--admin-surface-sunken);
+}
+
+html[data-admin-theme="light"] .hover\:bg-white\/5:hover,
+html[data-admin-theme="light"] .hover\:bg-white\/10:hover,
+html[data-admin-theme="light"] .hover\:bg-white\/\[0\.02\]:hover,
+html[data-admin-theme="light"] .hover\:bg-white\/\[0\.03\]:hover {
+  background-color: rgba(10, 26, 51, 0.05);
+}
+
+/* Form controls read as inset wells in dark mode; on light they are plain. */
+html[data-admin-theme="light"] .bg-black\/30,
+html[data-admin-theme="light"] .bg-black\/40 {
+  background-color: var(--admin-surface);
+}
+
+html[data-admin-theme="light"] input,
+html[data-admin-theme="light"] textarea,
+html[data-admin-theme="light"] select {
+  color: var(--admin-ink);
+}
+
+html[data-admin-theme="light"] input::placeholder,
+html[data-admin-theme="light"] textarea::placeholder {
+  color: var(--admin-ink-faint);
+}
+
+html[data-admin-theme="light"] option {
+  background-color: var(--admin-surface);
+  color: var(--admin-ink);
+}
+
+/* ── Borders ────────────────────────────────────────────────────────────── */
+
+html[data-admin-theme="light"] .border-white\/5,
+html[data-admin-theme="light"] .border-white\/10,
+html[data-admin-theme="light"] .border-white\/15,
+html[data-admin-theme="light"] .border-white\/20 {
+  border-color: var(--admin-border);
+}
+
+html[data-admin-theme="light"] .border-b,
+html[data-admin-theme="light"] .border-t,
+html[data-admin-theme="light"] .border-r {
+  border-color: var(--admin-border);
+}
+
+html[data-admin-theme="light"] .divide-white\/5 > * + * {
+  border-color: var(--admin-border);
+}
+
+html[data-admin-theme="light"] .hover\:border-brand-cyan\/30:hover,
+html[data-admin-theme="light"] .focus\:border-brand-cyan\/50:focus {
+  border-color: rgba(29, 95, 208, 0.55);
+}
+
+/* ── Header and sticky chrome ───────────────────────────────────────────── */
+
+html[data-admin-theme="light"] header.bg-background-dark\/95 {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--admin-border);
+}
+
+/* ── Status tints need more saturation to register on white ─────────────── */
+
+html[data-admin-theme="light"] .text-green-400,
+html[data-admin-theme="light"] .text-emerald-400 {
+  color: #047857;
+}
+
+html[data-admin-theme="light"] .text-amber-400,
+html[data-admin-theme="light"] .text-amber-300\/70 {
+  color: #b45309;
+}
+
+html[data-admin-theme="light"] .text-red-400,
+html[data-admin-theme="light"] .text-red-500 {
+  color: #b91c1c;
+}
+
+html[data-admin-theme="light"] .text-purple-400 {
+  color: #6d28d9;
+}
+
+html[data-admin-theme="light"] .text-brand-blue {
+  color: #1d4ed8;
+}
+
+/* ── Overlays ───────────────────────────────────────────────────────────── */
+
+html[data-admin-theme="light"] .bg-black\/60 {
+  background-color: rgba(10, 26, 51, 0.35);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────── */
+
+html[data-admin-theme="light"] ::-webkit-scrollbar-track {
+  background: var(--admin-surface-sunken);
+}
+
+html[data-admin-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(10, 26, 51, 0.25);
+}
+
+html[data-admin-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 26, 51, 0.4);
+}

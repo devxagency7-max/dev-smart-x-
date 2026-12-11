@@ -58,7 +58,7 @@ export default function HomeLive({ initial }: HomeLiveProps) {
 
       <PCBSeparator />
 
-      <ClientShowcaseSection clients={clients} />
+      {siteConfig.enableClients !== false && <ClientShowcaseSection clients={clients} />}
 
       {siteConfig.enableTestimonials && (
         <>

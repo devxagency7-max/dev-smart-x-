@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { BLOG_POSTS, getPostBySlug } from "@/lib/blog-data";
+import { getPublishedBlogPosts, getPublishedBlogPostBySlug } from "@/lib/blog-service";
 
 interface BlogPostPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return ["en", "ar"].flatMap(locale =>
-    BLOG_POSTS.map(p => ({ locale, slug: p.slug }))
-  );
+  // Pre-renders the posts that exist at build time; anything published later is
+  // rendered on demand and then cached by the revalidate window below.
+  const posts = await getPublishedBlogPosts();
+  return ["en", "ar"].flatMap(locale => posts.map(p => ({ locale, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPublishedBlogPostBySlug(slug);
   if (!post) return { title: "Article Not Found | DevSmartX" };
 
   const isAr = locale === "ar";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { locale, slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPublishedBlogPostBySlug(slug);
   if (!post) notFound();
 
   const isAr = locale === "ar";
@@ -62,7 +63,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     publisher: { "@type": "Organization", name: "DevSmartX", url: "https://devsmartx.com" },
     mainEntityOfPage: url,
     inLanguage: locale,
-    keywords: post.keywords.join(", "),
+    keywords: (post.keywords || []).join(", "),
   };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -94,6 +95,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </Link>
 
         <header className="flex flex-col gap-4">
+          {post.coverImage && (
+            <img
+              src={post.coverImage}
+              alt=""
+              className="w-full h-56 md:h-72 object-cover rounded-2xl border border-white/10"
+            />
+          )}
           <span className="text-[10px] font-bold font-syne uppercase tracking-wider text-brand-cyan">{post.category}</span>
           <h1 className="text-3xl md:text-5xl font-extrabold font-syne text-white leading-tight">{title}</h1>
           <time dateTime={post.date} className="text-white/35 text-sm font-dm-sans">

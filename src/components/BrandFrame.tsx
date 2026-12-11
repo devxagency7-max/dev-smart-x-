@@ -11,7 +11,13 @@
 // No canvas, no SVG path extraction, no JS. Deliberately a server component:
 // it ships zero bytes of script. All motion is background-position / opacity /
 // transform, which the compositor owns.
-export default function BrandFrame({ className = "" }: { className?: string }) {
+export default function BrandFrame({
+  className = "",
+  withBrackets = true,
+}: {
+  className?: string;
+  withBrackets?: boolean;
+}) {
   return (
     <div className={`brand-frame ${className}`} aria-hidden="true">
       <div className="bf-mark">
@@ -19,6 +25,15 @@ export default function BrandFrame({ className = "" }: { className?: string }) {
         <span className="bf-layer bf-sweep" />
         <span className="bf-layer bf-pulse" />
       </div>
+
+      {withBrackets && (
+        <>
+          <span className="bf-bracket bf-bracket-tl" />
+          <span className="bf-bracket bf-bracket-tr" />
+          <span className="bf-bracket bf-bracket-bl" />
+          <span className="bf-bracket bf-bracket-br" />
+        </>
+      )}
     </div>
   );
 }

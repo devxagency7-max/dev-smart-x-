@@ -3,7 +3,8 @@ import { Outfit, Rubik, Cairo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { getSettings } from "@/lib/data-service";
+import { getSettings, getSiteConfig } from "@/lib/data-service";
+import MaintenanceScreen from "@/components/MaintenanceScreen";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollSmoother from "@/components/ScrollSmoother";
@@ -110,7 +111,7 @@ export default async function RootLayout({
 
   // Load next-intl messages
   const messages = await getMessages();
-  const settings = await getSettings();
+  const [settings, siteConfig] = await Promise.all([getSettings(), getSiteConfig()]);
 
   const dir = locale === "ar" ? "rtl" : "ltr";
 
@@ -316,7 +317,21 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="digital-grid bg-background-dark min-h-screen text-foreground antialiased selection:bg-brand-blue-electric/20 selection:text-brand-blue-glow">
+      <body
+        className="digital-grid bg-background-dark min-h-screen text-foreground antialiased selection:bg-brand-blue-electric/20 selection:text-brand-blue-glow"
+        style={{
+          // Set from the admin console's Appearance tab.
+          ["--brand-primary" as string]: siteConfig.primaryColor || "#0a1628",
+          ["--brand-accent" as string]: siteConfig.accentColor || "#00d4ff",
+        } as React.CSSProperties}
+      >
+        {siteConfig.maintenanceMode ? (
+          <MaintenanceScreen
+            locale={locale}
+            message={(siteConfig as { maintenanceMessage?: string }).maintenanceMessage}
+            companyName={settings.companyName}
+          />
+        ) : (
         <NextIntlClientProvider messages={messages}>
           <ScrollProgressBar />
           <AmbientBackdrop />
@@ -334,6 +349,7 @@ export default async function RootLayout({
           <FloatingSocialDock settings={settings} />
           <BrandIntro />
         </NextIntlClientProvider>
+        )}
       </body>
     </html>
   );
