@@ -3,55 +3,62 @@
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import {
-  ShieldCheck, Zap, HeartHandshake, Award,
+  Briefcase, Database, Layers, CalendarClock,
   Search, Lightbulb, PenTool, Code2, Rocket, BarChart2,
   Target, Eye, ArrowRight,
 } from "lucide-react";
+import { STATS } from "@/content/site";
+import { scrollToSection } from "@/components/ScrollSmoother";
 
-interface AboutSectionProps { settings: any; team: any[]; }
+const STAT_STYLE = [
+  { icon: Briefcase, color: "#5FA8FF" },
+  { icon: Database, color: "#2F6FE4" },
+  { icon: Layers, color: "#5FA8FF" },
+  { icon: CalendarClock, color: "#2F6FE4" },
+];
 
 // ── How We Work — 6 steps ──────────────────────────────────────────────────
 const HOW_WE_WORK = [
   {
     num: "01", icon: Search,
-    en: "Discovery",       ar: "الاستكشاف",
-    desc_en: "We deep-dive into your operations, market position, and objectives. No assumptions — only data.",
-    desc_ar: "نغوص في عمليات عملك وموقعه السوقي وأهدافه. لا افتراضات — بيانات فقط.",
+    en: "Discovery",       ar: "نفهم شغلك",
+    desc_en: "We sit with you and the people who will use the system, and learn how the work really flows today.",
+    desc_ar: "بنقعد معاك ومع الناس اللي هتستخدم النظام، ونفهم الشغل ماشي إزاي فعلاً النهارده.",
     color: "#2F6FE4",
   },
   {
     num: "02", icon: Lightbulb,
-    en: "Strategy",        ar: "الاستراتيجية",
-    desc_en: "We map the exact tech stack, architecture, and AI integration points that unlock your ROI.",
-    desc_ar: "نرسم بالضبط التقنيات والبنية ونقاط تكامل الذكاء الاصطناعي التي تحقق عائدك على الاستثمار.",
+    en: "Plan",            ar: "نخطط",
+    desc_en: "A clear scope, timeline and price — what gets built first, and what each stage delivers.",
+    desc_ar: "نطاق وجدول زمني وسعر واضحين — إيه اللي هيتبني الأول، وكل مرحلة هتسلّم إيه.",
     color: "#5FA8FF",
   },
   {
     num: "03", icon: PenTool,
-    en: "Design",          ar: "التصميم",
-    desc_en: "Pixel-perfect UI/UX engineered around real user behaviour — built to convert, not just impress.",
-    desc_ar: "تصميم واجهات مثالي مبني حول سلوك المستخدم الحقيقي — للتحويل لا للإبهار فقط.",
+    en: "Design",          ar: "نصمم",
+    desc_en: "Screens you can click through before any code is written, in Arabic and English.",
+    desc_ar: "شاشات تقدر تجربها وتتنقل فيها قبل أي كود، بالعربي والإنجليزي.",
     color: "#4fa3e0",
   },
   {
     num: "04", icon: Code2,
-    en: "Engineering",     ar: "الهندسة",
-    desc_en: "Sprint-based, test-driven development with daily progress visibility. Zero surprises at delivery.",
-    desc_ar: "تطوير قائم على السبرينت بمتابعة يومية للتقدم. لا مفاجآت عند التسليم.",
+    en: "Build",           ar: "نبني",
+    desc_en: "Built in short stages with a working version to try at each one — you always know where things stand.",
+    desc_ar: "بنبني على مراحل قصيرة، وفي كل مرحلة نسخة شغالة تجربها — دايماً عارف إحنا فين.",
     color: "#2F6FE4",
   },
   {
     num: "05", icon: Rocket,
-    en: "Launch",          ar: "الإطلاق",
-    desc_en: "Zero-downtime deployment, CI/CD automation, and end-to-end QA before a single user touches your product.",
-    desc_ar: "نشر بدون توقف وأتمتة CI/CD وضمان جودة شامل قبل أن يلمس أي مستخدم منتجك.",
+    en: "Launch",          ar: "نطلق",
+    desc_en: "Tested end to end, deployed, and published to the App Store and Google Play when there is an app.",
+    desc_ar: "اختبار كامل، وتشغيل على السيرفر، ورفع على App Store وGoogle Play لو فيه تطبيق.",
     color: "#5FA8FF",
   },
   {
     num: "06", icon: BarChart2,
-    en: "Scale",           ar: "التوسع",
-    desc_en: "Post-launch monitoring, AI retraining, and iterative growth cycles — your system gets smarter over time.",
-    desc_ar: "مراقبة ما بعد الإطلاق وإعادة تدريب الذكاء الاصطناعي ودورات نمو تكرارية — نظامك يزداد ذكاءً مع الوقت.",
+    en: "Support",         ar: "نكمّل معاك",
+    desc_en: "Monitoring, fixes and new features after launch — the system keeps up as your business grows.",
+    desc_ar: "مراقبة وإصلاحات ومميزات جديدة بعد الإطلاق — النظام بيكبر مع شغلك.",
     color: "#4fa3e0",
   },
 ];
@@ -64,8 +71,8 @@ const TIMELINE = [
     year: "2023", month_en: "The team", month_ar: "البداية",
     en: "A team before a company",
     ar: "فريق قبل أن نكون شركة",
-    desc_en: "Computer Science graduates who started taking on client work together — more than 20 projects delivered that first year.",
-    desc_ar: "خريجو علوم الحاسب بدأوا العمل معاً على مشاريع عملاء حقيقية — أكثر من 20 مشروعاً سُلّم في العام الأول.",
+    desc_en: "Computer Science graduates who started taking on real client work together — the first projects shipped before the company had a name.",
+    desc_ar: "خريجو علوم الحاسب بدأوا العمل معاً على مشاريع عملاء حقيقية — وأول المشاريع اتسلّمت قبل ما يكون للشركة اسم.",
     color: "#2F6FE4",
   },
   {
@@ -94,10 +101,10 @@ const TIMELINE = [
   },
   {
     year: "2025–26", month_en: "To date", month_ar: "حتى الآن",
-    en: "25+ systems in production",
-    ar: "أكثر من 25 نظاماً في الخدمة",
-    desc_en: "AI, mobile applications, websites and full ERP systems — built, shipped, and running for clients.",
-    desc_ar: "ذكاء اصطناعي وتطبيقات ومواقع وأنظمة ERP كاملة — مبنية ومسلّمة وتعمل لدى العملاء.",
+    en: "25+ projects delivered",
+    ar: "أكثر من 25 مشروعاً مُسلَّماً",
+    desc_en: "Online stores, apps on both stores, case-management systems and AI automation — for clients in energy, retail, HR, construction, housing and the non-profit sector.",
+    desc_ar: "متاجر إلكترونية، وتطبيقات على المتجرين، وأنظمة إدارة حالات، وأتمتة بالذكاء الاصطناعي — لعملاء في الطاقة والتجارة والموارد البشرية والمقاولات والسكن والعمل الأهلي.",
     color: "#5FA8FF",
   },
 ];
@@ -108,17 +115,17 @@ const fadeUp = {
 };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.09 } } };
 
-export default function AboutSection({ settings, team }: AboutSectionProps) {
+export default function AboutSection() {
   const t      = useTranslations("About");
   const locale = useLocale();
   const isRtl  = locale === "ar";
 
-  const stats = [
-    { value: settings.statistics?.projects     ?? "25+",   label: isRtl ? "مشاريع مسلّمة"  : "Projects Delivered", icon: Award,        color: "#5FA8FF" },
-    { value: settings.statistics?.satisfaction ?? "98%",   label: isRtl ? "رضا العملاء"    : "Client Satisfaction",icon: ShieldCheck,  color: "#2F6FE4" },
-    { value: settings.statistics?.hours        ?? "1000+", label: isRtl ? "ساعة تطوير"     : "Dev Hours",          icon: Zap,          color: "#5FA8FF" },
-    { value: settings.statistics?.support      ?? "24/7",  label: isRtl ? "دعم فني مستمر"  : "Tech Support",       icon: HeartHandshake,color:"#2F6FE4" },
-  ];
+  const stats = STATS.map((s, i) => ({
+    value: s.value,
+    label: isRtl ? s.label.ar : s.label.en,
+    icon: STAT_STYLE[i % STAT_STYLE.length].icon,
+    color: STAT_STYLE[i % STAT_STYLE.length].color,
+  }));
 
   return (
     <section id="about" className="relative py-28 px-6 overflow-hidden bg-transparent">
@@ -135,17 +142,17 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
           {/* Fixed: balanced headline size — not huge, not tiny */}
           <h2 className="section-title">
             {isRtl ? (
-              <>نحن لا نصنع البرمجيات.<br />نحن <span style={{ color: "#2F6FE4" }}>نهندس التطور الرقمي.</span></>
+              <>بنبني الأنظمة<br /><span style={{ color: "#2F6FE4" }}>اللي شغلك ماشي عليها.</span></>
             ) : (
-              <>We Don't Create Software.<br />We <span style={{ color: "#2F6FE4" }}>Engineer Digital Evolution.</span></>
+              <>We Build the Systems<br /><span style={{ color: "#2F6FE4" }}>Your Business Runs On.</span></>
             )}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
           {/* Readable subtitle */}
           <p className="text-white/55 text-base md:text-lg leading-relaxed font-dm-sans max-w-2xl">
             {isRtl
-              ? "في DevSmartX نؤمن أن التكنولوجيا لا تحل المشكلات فحسب — بل تخلق فرص تشغيلية جديدة."
-              : "At DevSmartX, technology doesn't just solve problems — it creates entirely new operational opportunities."}
+              ? "من متجر إلكتروني لبراند مصري لحد أنظمة السلامة في محطات الغاز — برمجيات شغّالة فعلاً، مش عروض تقديمية."
+              : "From an online store for an Egyptian brand to safety systems at gas sites — software that is running in production, not sitting in slides."}
           </p>
         </motion.div>
 
@@ -210,13 +217,13 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
             {isRtl ? "كيف نعمل" : "How We Work"}
           </span>
           <h2 className="section-title">
-            {isRtl ? "منهجية ٦ خطوات" : "The 6-Step Method"}
+            {isRtl ? "٦ خطوات واضحة" : "Six Clear Steps"}
           </h2>
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
           <p className="text-white/50 text-base max-w-xl font-dm-sans leading-relaxed">
             {isRtl
-              ? "كل مشروع يمر بنفس المنهجية المثبتة — لا اختصارات، لا مفاجآت."
-              : "Every project follows the same proven methodology — no shortcuts, no surprises."}
+              ? "كل مشروع بيمشي بنفس الطريقة — علشان تبقى عارف كل خطوة قبل ما تحصل."
+              : "Every project runs the same way — so you know each step before it happens."}
           </p>
         </motion.div>
 
@@ -339,46 +346,6 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
         </div>
       </div>
 
-      {/* ── 4. TEAM (if data exists) ────────────────────────────────────── */}
-      {team && team.length > 0 && (
-        <div className="max-w-7xl mx-auto mt-28 flex flex-col gap-12">
-          <motion.div className="text-center flex flex-col items-center gap-3"
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <span className="text-base md:text-lg font-bold font-syne uppercase tracking-[0.28em] text-brand-cyan">
-              {isRtl ? "فريقنا" : "The Team"}
-            </span>
-            <h3 className="font-syne font-black text-2xl md:text-3xl text-white uppercase tracking-tight">
-              {isRtl ? "فريق الهندسة" : "Engineering Cadre"}
-            </h3>
-            <div className="w-12 h-[1.5px] bg-brand-blue-electric/40" />
-          </motion.div>
-
-          <motion.div className="grid grid-cols-2 md:grid-cols-4 gap-5"
-            variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-            {team.map((member, i) => (
-              <motion.div key={member.id} variants={fadeUp}
-                whileHover={{ y: -5, transition: { duration: 0.25 } }}
-                className="glass-panel p-7 rounded-2xl flex flex-col items-center text-center gap-5 group">
-                <div className="relative">
-                  <div className="w-20 h-20 rounded-full border border-brand-blue-electric/20 bg-gradient-to-br from-brand-navy to-brand-blue-electric/20 flex items-center justify-center text-brand-blue-glow font-bold font-syne text-2xl shadow-[0_0_20px_rgba(47, 111, 228,0.1)] group-hover:shadow-[0_0_30px_rgba(95, 168, 255,0.25)] transition-all duration-300">
-                    {(isRtl ? member.name_ar : member.name_en).charAt(0)}
-                  </div>
-                  <div className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-brand-blue-electric border-2 border-background-dark shadow-[0_0_8px_rgba(47, 111, 228,0.6)]" />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <h4 className="font-syne font-bold text-base text-white group-hover:text-brand-blue-glow transition-colors">
-                    {isRtl ? member.name_ar : member.name_en}
-                  </h4>
-                  <span className="font-dm-sans text-[11px] text-white/45 uppercase tracking-wider">
-                    {isRtl ? member.role_ar : member.role_en}
-                  </span>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      )}
-
       {/* ── CTA ─────────────────────────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto mt-24 px-0">
         <motion.div
@@ -396,17 +363,17 @@ export default function AboutSection({ settings, team }: AboutSectionProps) {
           </h2>
           <p className="relative text-white/50 text-base max-w-lg font-dm-sans leading-relaxed">
             {isRtl
-              ? "دعنا نبني معك النظام الذكي الذي يحول طموحاتك إلى نتائج قابلة للقياس."
-              : "Let's build the intelligent system that turns your ambitions into measurable outcomes."}
+              ? "احكيلنا عن شغلك، وإحنا نقولك نقدر نبنيلك إيه — والرد في نفس اليوم."
+              : "Tell us about your business and we'll tell you what we can build for it — we reply the same day."}
           </p>
-          <a href={`/${locale}/contact`}
-            className="relative flex items-center gap-2 px-8 py-3.5 rounded-full font-syne font-bold text-sm text-white transition-all duration-300"
+          <button type="button" onClick={() => scrollToSection("contact")}
+            className="relative flex items-center gap-2 px-8 py-3.5 rounded-full font-syne font-bold text-sm text-white transition-all duration-300 cursor-pointer"
             style={{ background: "#2F6FE4", boxShadow: "0 0 30px rgba(47, 111, 228,0.4)" }}
             onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 0 50px rgba(95, 168, 255,0.6)")}
             onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 0 30px rgba(47, 111, 228,0.4)")}>
             {isRtl ? "ابدأ مشروعك" : "Start a Project"}
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-          </a>
+          </button>
         </motion.div>
       </div>
     </section>

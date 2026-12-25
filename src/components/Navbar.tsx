@@ -1,45 +1,23 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import Lenis from "lenis";
 import LanguageSwitcher from "./LanguageSwitcher";
 import DevXLogo from "./DevXLogo";
+import { scrollToSection } from "./ScrollSmoother";
 import { Menu, X } from "lucide-react";
 
+export { scrollToSection };
+
 // ── Section anchors — order matters (top → bottom) ─────────────────────────
-const SECTIONS = [
-  { key: "home",         anchor: "hero"         },
-  { key: "about",        anchor: "about"        },
-  { key: "solutions",    anchor: "solutions"    },
-  { key: "projects",     anchor: "projects"     },
-  { key: "clients",      anchor: "clients"      },
-  { key: "testimonials", anchor: "testimonials" },
-  { key: "process",      anchor: "process"      },
-  { key: "getInTouch",   anchor: "contact"      },
-];
-
-// ── Lenis singleton shared across the app ──────────────────────────────────
-let lenisInstance: Lenis | null = null;
-export function getLenis() { return lenisInstance; }
-
-export function scrollToSection(anchor: string) {
-  const el = document.getElementById(anchor);
-  if (!el) return;
-  if (lenisInstance) {
-    lenisInstance.scrollTo(el, { offset: -80, duration: 1.6, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-  } else {
-    el.scrollIntoView({ behavior: "smooth" });
-  }
-}
+const SECTIONS = ["hero", "journey", "about", "process", "solutions", "projects", "clients", "testimonials", "contact"];
 
 export default function Navbar() {
   const [isOpen,        setIsOpen]        = useState(false);
   const [scrolled,      setScrolled]      = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const rafRef = useRef<number>(0);
 
   const locale   = useLocale();
   const t        = useTranslations("Nav");
@@ -48,48 +26,26 @@ export default function Navbar() {
 
   const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
 
-  // ── Boot Lenis on home page ───────────────────────────────────────────────
+  // Lenis drives the native scroll position, so a plain (rAF-throttled)
+  // scroll listener sees every frame of it — no second Lenis needed here.
   useEffect(() => {
-    if (!isHomePage) return;
-    if (lenisInstance) lenisInstance.destroy();
-
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.8,
-    });
-    lenisInstance = lenis;
-
-    const raf = (time: number) => { lenis.raf(time); rafRef.current = requestAnimationFrame(raf); };
-    rafRef.current = requestAnimationFrame(raf);
-
-    // Track active section via Lenis scroll event
-    lenis.on("scroll", ({ scroll }: { scroll: number }) => {
-      setScrolled(scroll > 30);
-      // Find active section (last one whose top <= scroll + offset)
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 30);
+      if (!isHomePage) return;
       let found = "hero";
-      for (const s of SECTIONS) {
-        const el = document.getElementById(s.anchor);
-        if (el && scroll >= el.offsetTop - 140) found = s.anchor;
+      for (const id of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && y >= el.getBoundingClientRect().top + y - 140) found = id;
       }
       setActiveSection(found);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      lenis.destroy();
-      lenisInstance = null;
     };
-  }, [isHomePage]);
-
-  // Fallback scroll tracking for non-home pages
-  useEffect(() => {
-    if (isHomePage) return;
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
   }, [isHomePage]);
 
   // ── Click handler ──────────────────────────────────────────────────────────
@@ -105,12 +61,13 @@ export default function Navbar() {
     }
   }, [isHomePage, locale, router]);
 
-  // Handle hash on arrival (when navigating from another page)
+  // Arriving on the home page from another page with a #section.
   useEffect(() => {
     if (!isHomePage) return;
     const hash = window.location.hash.replace("#", "");
     if (hash) {
-      setTimeout(() => scrollToSection(hash), 600);
+      const id = window.setTimeout(() => scrollToSection(hash), 450);
+      return () => window.clearTimeout(id);
     }
   }, [isHomePage]);
 

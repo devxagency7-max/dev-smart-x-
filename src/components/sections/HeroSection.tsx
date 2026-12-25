@@ -4,30 +4,32 @@ import { useRef, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BrandFrame from "@/components/BrandFrame";
 import { onIntroDone } from "@/lib/intro";
-import Link from "next/link";
-import { ArrowRight, ChevronDown, Lock } from "lucide-react";
-
-interface HeroSectionProps {
-  settings: any;
-  siteConfig: any;
-}
+import { scrollToSection } from "@/components/ScrollSmoother";
+import { SITE, STATS } from "@/content/site";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 // The hero sells one thing: the name. Everything else is set below it, at a
-// size that reads as support rather than as a competing headline — the old
-// layout tucked the wordmark inside the sentence at a smaller size than the
-// sentence itself, which inverted the whole hierarchy.
-export default function HeroSection({ settings, siteConfig }: HeroSectionProps) {
+// size that reads as support rather than as a competing headline.
+//
+// It is also the first frame of the film: the hex field behind it is the
+// same canvas the acts are drawn on, and as the visitor scrolls the content
+// lifts away so the field can start turning into the first figure.
+export default function HeroSection() {
   const locale = useLocale();
   const isRtl = locale === "ar";
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLSpanElement>(null);
   const eyebrowRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLParagraphElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
 
   // Cinematic entrance: the name lands first, the claim follows it. Built
   // paused and started by the intro curtain — otherwise it would play out
@@ -73,31 +75,45 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
 
     const releaseIntro = onIntroDone(() => tl.play());
 
-    return () => { releaseIntro(); tl.kill(); };
+    // Scroll-out: the content rises, softens and fades over the hero's own
+    // height while the field behind it starts its first morph.
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const out = gsap.to(contentRef.current, {
+        yPercent: -14,
+        scale: 0.96,
+        autoAlpha: 0,
+        filter: "blur(6px)",
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom 25%",
+          scrub: 0.6,
+        },
+      });
+      const cue = gsap.to(cueRef.current, {
+        autoAlpha: 0,
+        ease: "none",
+        scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "15% top", scrub: true },
+      });
+      return () => { out.kill(); cue.kill(); };
+    });
+
+    return () => { releaseIntro(); tl.kill(); mm.revert(); };
   }, []);
 
-  const handleScrollTo = (id: string) => {
-    const el = document.querySelector(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const heroSubtitle = isRtl ? settings.heroSubtitle?.ar : settings.heroSubtitle?.en;
-  const stats = settings.statistics;
-
-  const statItems = [
-    { value: stats?.projects ?? "25+", label: isRtl ? "مشاريع مسلّمة" : "Projects Delivered" },
-    { value: stats?.satisfaction ?? "98%", label: isRtl ? "رضا العملاء" : "Client Satisfaction" },
-    { value: stats?.hours ?? "1000+", label: isRtl ? "ساعة تطوير" : "Dev Hours Logged" },
-    { value: stats?.support ?? "24/7", label: isRtl ? "دعم فني" : "Technical Support" },
-  ];
+  const statItems = STATS.map((s) => ({ value: s.value, label: isRtl ? s.label.ar : s.label.en }));
 
   return (
     <section
       id="hero"
+      ref={sectionRef}
       className="relative min-h-screen flex flex-col items-center justify-center pt-28 pb-32 sm:pb-24 overflow-hidden bg-transparent"
     >
       {/* The mark itself, breathing behind the type */}
-      {siteConfig.enableAICore !== false && <BrandFrame />}
+      <BrandFrame />
 
       {/* Volumetric background lights */}
       <div className="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none">
@@ -105,7 +121,7 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] ambient-light-blue opacity-20" />
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 w-full flex flex-col items-center text-center gap-7">
+      <div ref={contentRef} className="hero-content relative z-10 max-w-5xl mx-auto px-6 w-full flex flex-col items-center text-center gap-7">
 
         {/* Eyebrow */}
         <div
@@ -140,7 +156,7 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
           className="text-white/50 text-sm md:text-base max-w-xl leading-relaxed font-dm-sans m-0"
           style={{ opacity: 0 }}
         >
-          {heroSubtitle}
+          {isRtl ? SITE.heroSubtitle.ar : SITE.heroSubtitle.en}
         </p>
 
         {/* CTA Buttons */}
@@ -151,7 +167,7 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
         >
           <button
             id="hero-cta-start"
-            onClick={() => handleScrollTo("#contact")}
+            onClick={() => scrollToSection("contact")}
             className="group px-7 py-3.5 rounded-full font-bold text-sm bg-brand-blue-electric text-white hover:bg-brand-blue-glow hover:text-brand-navy shadow-[0_0_25px_rgba(47,111,228,0.3)] hover:shadow-[0_0_40px_rgba(95,168,255,0.6)] transition-all duration-300 flex items-center gap-2 cursor-pointer"
           >
             <span>{isRtl ? "ابدأ مشروعك" : "Start Your Project"}</span>
@@ -160,10 +176,10 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
 
           <button
             id="hero-cta-explore"
-            onClick={() => handleScrollTo("#journey")}
-            className="px-7 py-3.5 rounded-full font-bold text-sm border border-white/10 hover:border-brand-blue-electric/40 bg-white/[0.02] hover:bg-white/[0.04] text-white/75 hover:text-brand-blue-glow transition-all duration-300 cursor-pointer"
+            onClick={() => scrollToSection("projects")}
+            className="px-7 py-3.5 rounded-full font-bold text-sm border border-white/10 hover:border-brand-blue-electric/40 bg-white/[0.03] backdrop-blur-md hover:bg-white/[0.05] text-white/75 hover:text-brand-blue-glow transition-all duration-300 cursor-pointer"
           >
-            {isRtl ? "شوف إزاي بنشتغل" : "See How We Work"}
+            {isRtl ? "شوف شغلنا" : "See Our Work"}
           </button>
         </div>
 
@@ -186,25 +202,18 @@ export default function HeroSection({ settings, siteConfig }: HeroSectionProps) 
         </div>
       </div>
 
-      {/* Admin entrance — outside the heading, where it belongs */}
-      <Link
-        href="/admin/login"
-        aria-label="Admin"
-        className="absolute bottom-6 end-6 z-10 inline-flex items-center justify-center w-6 h-6 rounded-full text-white/10 hover:text-brand-cyan/60 transition-colors"
-      >
-        <Lock className="w-3 h-3" />
-      </Link>
-
       {/* Scroll cue */}
+      <div ref={cueRef} className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/25 text-[10px] font-syne uppercase tracking-widest cursor-pointer"
+        className="flex flex-col items-center gap-2 text-white/25 text-[10px] font-syne uppercase tracking-widest cursor-pointer"
         animate={{ y: [0, 6, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        onClick={() => handleScrollTo("#journey")}
+        onClick={() => scrollToSection("journey")}
       >
         <span>{isRtl ? "مرر للأسفل" : "Scroll"}</span>
         <ChevronDown className="w-4 h-4 text-brand-blue-glow" />
       </motion.div>
+      </div>
     </section>
   );
 }

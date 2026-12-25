@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { getPublishedBlogPosts } from "@/lib/blog-service";
 import { ArrowRight } from "lucide-react";
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
 
 export default async function BlogPage({ params }: BlogPageProps) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const isAr = locale === "ar";
 
   // Articles now come from the CMS; drafts are filtered out server-side.

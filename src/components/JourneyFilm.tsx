@@ -4,26 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import HeroShowcase from "@/components/HeroShowcase";
-import { PenTool, Code2, TrendingUp, Workflow, ShieldCheck } from "lucide-react";
+import { PenTool, Code2, TrendingUp, Workflow, ShieldCheck, ArrowRight } from "lucide-react";
+import { scrollToSection } from "@/components/ScrollSmoother";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  The film — the scroll bar is the playhead.
 //
-//  A tall wrapper holds a `position: sticky` stage. The scenes cross-fade
-//  against scroll progress, so moving the wheel plays the sequence and moving
-//  it back rewinds it. Sticky does the holding rather than ScrollTrigger's own
-//  pin: pin-spacer rewrites the document height, which fights Lenis, while
-//  sticky is handled by the browser and leaves ScrollTrigger reading only.
+//  A tall wrapper holds a sticky stage; the five acts are laid on top of each
+//  other and their copy is scrubbed against scroll. The pictures are not in
+//  this component: <StoryField /> draws them on one canvas behind the hero and
+//  the film, so the figure of each act grows out of the one before it.
 //
-//  It plays at every width. Sticky is not scroll-jacking — the page scrolls
-//  at its normal speed and the stage simply holds still while the acts change
-//  — so a phone gets the sequence too, laid out stacked inside each act.
+//  The old cut was "hold 70%, cross-fade 30%", which read as five separate
+//  slides with a pause on each. Here every act is only briefly at rest: its
+//  copy starts leaving almost as soon as it has landed, while the next is
+//  already on its way in, so the sequence plays as one continuous shot.
 //
-//  The one audience that does not get it is anyone asking for reduced motion:
-//  matchMedia never arms the timeline for them, and the base CSS lays the same
-//  five acts out as an ordinary stacked list. No content is hidden from a
-//  crawler either way, since every act is in the DOM from first paint.
+//  Reduced motion: matchMedia never arms the timeline and the base CSS lays
+//  the acts out as an ordinary stacked list.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ACT_COUNT = 5;
@@ -33,97 +31,59 @@ export default function JourneyFilm() {
   const isRtl = locale === "ar";
 
   const wrapRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const sceneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  // Only the scrubbed build drives `active`. Stacked (phone / reduced motion)
-  // leaves it at zero forever, so nothing downstream may depend on it there.
-  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-
     const mm = gsap.matchMedia();
 
-    mm.add(
-      "(prefers-reduced-motion: no-preference)",
-      () => {
-        const scenes = sceneRefs.current.filter(Boolean) as HTMLDivElement[];
-        if (scenes.length !== ACT_COUNT || !wrapRef.current) return;
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const scenes = sceneRefs.current.filter(Boolean) as HTMLDivElement[];
+      if (scenes.length !== ACT_COUNT || !wrapRef.current) return;
 
-        setArmed(true);
+      const parts = (el: HTMLElement) => el.querySelectorAll<HTMLElement>("[data-film-part]");
 
-        // Opening frame: act one already on screen, the rest struck.
-        gsap.set(scenes[0], { autoAlpha: 1, yPercent: 0, scale: 1 });
-        gsap.set(scenes.slice(1), { autoAlpha: 0, yPercent: 10, scale: 0.95 });
+      gsap.set(scenes, { autoAlpha: 1 });
+      scenes.forEach((el, i) => {
+        if (i > 0) gsap.set(parts(el), { autoAlpha: 0, y: 46, filter: "blur(8px)" });
+      });
 
-        const tl = gsap.timeline({
-          defaults: { ease: "power2.inOut" },
-          scrollTrigger: {
-            trigger: wrapRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.6,
-            onUpdate: (self) => {
-              const i = Math.min(
-                ACT_COUNT - 1,
-                Math.max(0, Math.floor(self.progress * ACT_COUNT))
-              );
-              setActive((prev) => (prev === i ? prev : i));
-              if (barRef.current) {
-                gsap.set(barRef.current, { scaleX: self.progress });
-              }
-            },
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: wrapRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.9,
+          onUpdate: (self) => {
+            const i = Math.round(self.progress * (ACT_COUNT - 1));
+            setActive((prev) => (prev === i ? prev : i));
+            if (barRef.current) gsap.set(barRef.current, { scaleX: self.progress });
           },
-        });
+        },
+      });
 
-        // One act per screen of scroll, held for roughly seventy percent of
-        // it and cut in the remaining thirty. An even split reads as a
-        // permanent dissolve rather than as a sequence of shots.
-        const CUT = 0.3;
-        scenes.forEach((el, i) => {
-          if (i > 0) {
-            tl.fromTo(
-              el,
-              { autoAlpha: 0, yPercent: 10, scale: 0.95 },
-              { autoAlpha: 1, yPercent: 0, scale: 1, duration: CUT },
-              i - CUT / 2
-            );
-          }
-          if (i < ACT_COUNT - 1) {
-            tl.to(
-              el,
-              { autoAlpha: 0, yPercent: -10, scale: 1.05, duration: CUT },
-              i + 1 - CUT / 2
-            );
-          }
-        });
-
-        // The mark drifts and brightens underneath the whole sequence, then
-        // takes the last act for itself.
-        if (logoRef.current) {
-          tl.fromTo(
-            logoRef.current,
-            { scale: 0.82, opacity: 0.07, rotate: -3 },
-            { scale: 1.06, opacity: 0.16, rotate: 2, duration: 3.75, ease: "none" },
-            0
-          ).to(
-            logoRef.current,
-            { scale: 1.22, opacity: 0.34, rotate: 0, duration: 1.25, ease: "power2.out" },
-            3.75
-          );
+      // Act i is fully on screen at time i (0…4). Copy arrives over the 0.45
+      // before that and starts leaving 0.12 after — so there is always
+      // something in motion, and the parts inside an act stagger like a
+      // camera move rather than a slide change.
+      scenes.forEach((el, i) => {
+        const p = parts(el);
+        if (i > 0) {
+          tl.to(p, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.4, stagger: 0.035, ease: "power2.out" }, i - 0.46);
         }
+        if (i < ACT_COUNT - 1) {
+          tl.to(p, { autoAlpha: 0, y: -46, filter: "blur(8px)", duration: 0.36, stagger: 0.03, ease: "power2.in" }, i + 0.12);
+        }
+      });
+      tl.to({}, { duration: 0.01 }, ACT_COUNT - 1);
 
-        // Hold on the closing frame.
-        tl.to({}, { duration: 0.25 }, ACT_COUNT - 0.25);
+      return () => tl.kill();
+    });
 
-        return () => { tl.kill(); setArmed(false); };
-      }
-    );
-
-    return () => { mm.revert(); };
+    return () => mm.revert();
   }, []);
 
   const t = (en: string, ar: string) => (isRtl ? ar : en);
@@ -134,10 +94,10 @@ export default function JourneyFilm() {
       icon: PenTool,
       kicker: t("Act 01", "المشهد ٠١"),
       title: t("Design", "التصميم"),
-      head: t("We draw the system before a line is written.", "بنرسم النظام قبل ما نكتب سطر كود."),
+      head: t("We map your work before we write code.", "بنرسم شغلك قبل ما نكتب سطر كود."),
       body: t(
-        "Your workflow on paper first — screens, roles, data, and the path a single order takes end to end. You approve the blueprint, not a surprise.",
-        "شغلك بيتحط على الورق الأول — الشاشات والصلاحيات والبيانات ورحلة الطلب من أوله لآخره. بتوافق على المخطط، مش على مفاجأة."
+        "Screens, roles, data and the path one order takes from start to finish — on paper first. You approve the blueprint, not a surprise.",
+        "الشاشات والصلاحيات والبيانات ورحلة الطلب من أوله لآخره — على الورق الأول. بتوافق على المخطط، مش على مفاجأة."
       ),
     },
     {
@@ -145,10 +105,10 @@ export default function JourneyFilm() {
       icon: Code2,
       kicker: t("Act 02", "المشهد ٠٢"),
       title: t("Build", "البناء"),
-      head: t("Then we build it properly.", "وبعدين بنبنيه صح."),
+      head: t("Then we build it — in steps you can see.", "وبعدين بنبنيه — على مراحل إنت شايفها."),
       body: t(
-        "Typed, tested, reviewed, shipped in increments you can see. No black box, no six months of silence followed by a demo.",
-        "كود متراجَع ومختبَر، وبيتسلّم على مراحل إنت شايفها بعينك. مفيش صندوق مقفول ولا ٦ شهور سكوت وبعدين عرض."
+        "Tested, reviewed and delivered in stages you can try yourself. No black box, no months of silence before a demo.",
+        "مختبَر ومتراجَع وبيتسلّم على مراحل تجربها بنفسك. مفيش صندوق مقفول ولا شهور سكوت قبل ما تشوف حاجة."
       ),
     },
     {
@@ -156,46 +116,39 @@ export default function JourneyFilm() {
       icon: TrendingUp,
       kicker: t("Act 03", "المشهد ٠٣"),
       title: t("Growth", "النمو"),
-      head: t("The numbers start moving.", "والأرقام تبدأ تتحرك."),
+      head: t("Your numbers start moving.", "والأرقام تبدأ تتحرك."),
       body: t(
-        "Orders, fulfilment, revenue — on one live board, on the desk and in the field. The system stops being a cost and starts being an instrument.",
-        "الطلبات والتنفيذ والإيرادات — على لوحة واحدة مباشرة، على المكتب وفي الميدان. النظام يبطل يبقى تكلفة ويبقى أداة."
+        "Orders, cases, stock and revenue on one live dashboard — at the desk and on the phone. The system stops being a cost and starts paying back.",
+        "الطلبات والحالات والمخزون والإيرادات على لوحة واحدة لحظية — على المكتب وعلى الموبايل. النظام يبطل يبقى تكلفة ويبدأ يرجّع."
       ),
     },
     {
       key: "solutions",
       icon: Workflow,
       kicker: t("Act 04", "المشهد ٠٤"),
-      title: t("Solutions", "الحلول"),
-      head: t("One core, every branch it needs.", "قلب واحد، وكل فرع محتاجه."),
+      title: t("Connect", "الربط"),
+      head: t("Web, mobile and AI — one connected system.", "ويب وموبايل وذكاء اصطناعي — نظام واحد مترابط."),
       body: t(
-        "Web, mobile, dashboards, automations, integrations — grown out of the same core instead of bolted on as four disconnected tools.",
-        "ويب وموبايل ولوحات تحكم وأتمتة وتكاملات — كلها طالعة من نفس القلب، مش أربع أدوات متلزقة ببعض."
+        "Your store, your app, your dashboard, your Telegram and WhatsApp bots — all growing from the same core instead of four tools that don't talk.",
+        "المتجر والتطبيق ولوحة التحكم وبوتات تليجرام وواتساب — كلها طالعة من نفس القلب، مش أربع أدوات مش بتكلم بعض."
       ),
     },
     {
       key: "rest",
       icon: ShieldCheck,
       kicker: t("Act 05", "المشهد ٠٥"),
-      title: t("Rest", "الراحة"),
-      head: t("And you get to stop worrying about it.", "وإنت مرتاح."),
+      title: t("Rest easy", "وإنت مرتاح"),
+      head: t("We stay with you after launch.", "وإحنا معاك بعد التسليم."),
       body: t(
-        "Monitoring, backups, updates and a human who answers. The point of the whole sequence is this frame.",
-        "مراقبة ونسخ احتياطي وتحديثات وحد بيرد عليك. كل اللي فات ده عشان المشهد ده بالظبط."
+        "Monitoring, backups, updates and a real person who answers. The whole film was for this frame — and it starts with one message.",
+        "مراقبة ونسخ احتياطي وتحديثات وحد بيرد عليك فعلاً. كل اللي فات كان علشان المشهد ده — وبيبدأ برسالة واحدة."
       ),
     },
   ];
 
   return (
     <section id="journey" ref={wrapRef} className="film-wrap" dir={isRtl ? "rtl" : "ltr"}>
-      <div ref={stageRef} className="film-stage">
-
-        {/* The mark, underneath everything */}
-        <div ref={logoRef} className="film-logo" aria-hidden="true">
-          <span className="film-logo-layer film-logo-fill" />
-          <span className="film-logo-layer film-logo-sweep" />
-        </div>
-
+      <div className="film-stage">
         {/* Act rail — the film's chapter list */}
         <div className="film-rail" aria-hidden="true">
           {acts.map((a, i) => (
@@ -206,7 +159,6 @@ export default function JourneyFilm() {
           ))}
         </div>
 
-        {/* Scenes */}
         <div className="film-scenes">
           {acts.map((a, i) => {
             const Icon = a.icon;
@@ -217,107 +169,44 @@ export default function JourneyFilm() {
                 className={`film-scene film-scene-${a.key} ${i === active ? "is-active" : ""}`}
               >
                 <div className="film-copy">
-                  <span className="film-kicker">
+                  <span className="film-kicker" data-film-part>
                     <Icon className="w-3.5 h-3.5" />
                     {a.kicker}
                   </span>
-                  <h2 className="film-title">{a.title}</h2>
-                  <p className="film-head">{a.head}</p>
-                  <p className="film-body">{a.body}</p>
-                </div>
-
-                <div className="film-visual">
-                  {a.key === "design" && <DesignVisual />}
-                  {a.key === "build" && <BuildVisual isRtl={isRtl} />}
-                  {a.key === "growth" && (
-                    <div className="film-growth-mount">
-                      <HeroShowcase active={armed ? i === active : undefined} />
+                  <h2 className="film-title" data-film-part>{a.title}</h2>
+                  <p className="film-head" data-film-part>{a.head}</p>
+                  <p className="film-body" data-film-part>{a.body}</p>
+                  {a.key === "rest" && (
+                    <div className="film-cta" data-film-part>
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection("contact")}
+                        className="group px-7 py-3.5 rounded-full font-bold text-sm bg-brand-blue-electric text-white hover:bg-brand-blue-glow hover:text-brand-navy shadow-[0_0_25px_rgba(47,111,228,0.35)] transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                      >
+                        <span>{t("Start your project", "ابدأ مشروعك")}</span>
+                        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection("projects")}
+                        className="px-7 py-3.5 rounded-full font-bold text-sm border border-white/12 bg-white/[0.03] backdrop-blur-md text-white/80 hover:text-brand-blue-glow hover:border-brand-blue-electric/40 transition-all duration-300 cursor-pointer"
+                      >
+                        {t("See our work", "شوف شغلنا")}
+                      </button>
                     </div>
                   )}
-                  {a.key === "solutions" && <SolutionsVisual />}
-                  {a.key === "rest" && <RestVisual />}
                 </div>
+                {/* Holds the column the canvas figure is drawn in. */}
+                <div className="film-visual" aria-hidden="true" />
               </div>
             );
           })}
         </div>
 
-        {/* Playhead */}
         <div className="film-progress" aria-hidden="true">
           <span ref={barRef} className="film-progress-bar" />
         </div>
       </div>
     </section>
-  );
-}
-
-/* ── Scene visuals ───────────────────────────────────────────────────────
-   DOM and CSS only. They animate when their scene carries .is-active, so a
-   scene costs nothing while it is off screen.
-   ─────────────────────────────────────────────────────────────────────── */
-
-function DesignVisual() {
-  return (
-    <div className="fv fv-design" aria-hidden="true">
-      <span className="fv-grid" />
-      <span className="fv-wire fv-wire-1" />
-      <span className="fv-wire fv-wire-2" />
-      <span className="fv-wire fv-wire-3" />
-      <span className="fv-wire fv-wire-4" />
-      <span className="fv-cursor" />
-    </div>
-  );
-}
-
-function BuildVisual({ isRtl }: { isRtl: boolean }) {
-  const lines = [64, 88, 42, 76, 58, 94, 50];
-  return (
-    <div className="fv fv-build" aria-hidden="true" dir="ltr">
-      <div className="fv-code">
-        {lines.map((w, i) => (
-          <span
-            key={i}
-            className="fv-code-line"
-            style={{ ["--w" as string]: `${w}%`, ["--d" as string]: `${i * 0.12}s` }}
-          />
-        ))}
-      </div>
-      <div className="fv-blocks">
-        <span className="fv-block" style={{ ["--d" as string]: "0.2s" }} />
-        <span className="fv-block" style={{ ["--d" as string]: "0.45s" }} />
-        <span className="fv-block" style={{ ["--d" as string]: "0.7s" }} />
-      </div>
-      <span className={`fv-weld ${isRtl ? "is-rtl" : ""}`} />
-    </div>
-  );
-}
-
-function SolutionsVisual() {
-  return (
-    <div className="fv fv-solutions" aria-hidden="true">
-      <span className="fv-core" />
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <span
-          key={i}
-          className="fv-branch"
-          style={{ ["--a" as string]: `${i * 60}deg`, ["--d" as string]: `${i * 0.1}s` }}
-        >
-          <span className="fv-branch-line" />
-          <span className="fv-branch-node" />
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function RestVisual() {
-  // The concentric rings went out with the short wordmark: circles around a
-  // wide name read as a collar, and the mask behind the act is already doing
-  // the framing. The signature reuses the hero's wordmark treatment so the
-  // last frame and the first one are visibly the same brand.
-  return (
-    <div className="fv fv-rest" aria-hidden="true">
-      <span className="fv-signature brand-wordmark">DevSmartX</span>
-    </div>
   );
 }

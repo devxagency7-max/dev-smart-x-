@@ -3,19 +3,16 @@
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
-import { Download, Eye, Globe, Landmark, Compass, Award, FileText } from "lucide-react";
+import { Download, Eye, Globe, Landmark, Compass, Award } from "lucide-react";
+import { SITE } from "@/content/site";
 
-interface ProfileSectionProps {
-  settings: any;
-}
-
-export default function ProfileSection({ settings }: ProfileSectionProps) {
+export default function ProfileSection() {
   const t = useTranslations("Profile");
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [downloading, setDownloading] = useState(false);
 
-  const PROFILE_PDF_URL: string = settings.companyProfilePdfUrl || "";
+  const PROFILE_PDF_URL: string = SITE.companyProfilePdfUrl;
   const hasProfilePdf = Boolean(PROFILE_PDF_URL);
 
   const handleDownload = () => {
@@ -41,7 +38,7 @@ export default function ProfileSection({ settings }: ProfileSectionProps) {
     { label: t("foundedLabel"), value: t("foundedValue"), icon: Landmark, color: "text-brand-cyan", bg: "bg-brand-cyan/5", border: "border-brand-cyan/15" },
     { label: t("sizeLabel"), value: t("sizeValue"), icon: Compass, color: "text-brand-blue", bg: "bg-brand-blue/5", border: "border-brand-blue/15" },
     { label: t("specsLabel"), value: t("specsValue"), icon: Award, color: "text-brand-cyan", bg: "bg-brand-cyan/5", border: "border-brand-cyan/15" },
-    { label: isRtl ? "النطاق العالمي" : "Global Reach", value: isRtl ? "مصر، الخليج، وأوروبا" : "Egypt, GCC & Europe", icon: Globe, color: "text-brand-blue", bg: "bg-brand-blue/5", border: "border-brand-blue/15", pulse: true }
+    { label: isRtl ? "بنشتغل منين" : "Where we work", value: isRtl ? "من مصر — ومع عملاء في أي مكان أونلاين" : "From Egypt — with clients anywhere, online", icon: Globe, color: "text-brand-blue", bg: "bg-brand-blue/5", border: "border-brand-blue/15", pulse: true }
   ];
 
   // Container variants for staggered entrance

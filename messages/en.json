@@ -6,34 +6,25 @@
     "projects": "Projects",
     "profile": "Company Profile",
     "contact": "Contact Us",
-    "admin": "Admin",
-    "clients": "Client Voices",
-    "testimonials": "Client Voices",
+    "clients": "Clients",
+    "testimonials": "Reviews",
     "process": "How We Work",
     "getInTouch": "Get In Touch"
   },
-  "Hero": {
-    "line1": "WE BUILD",
-    "line2": "INTELLIGENT",
-    "line3": "BUSINESS SYSTEMS.",
-    "subtitle": "AI. Software. Automation. Engineered for exponential growth and digital evolution.",
-    "ctaStart": "Start Your Project",
-    "ctaExplore": "Explore Our Universe"
-  },
   "About": {
     "title": "Who We Are",
-    "subtitle": "We don't create software. We engineer digital evolution.",
-    "desc1": "At DevSmartX, we believe that technology should not only solve problems—it should create new operational opportunities. Based in Cairo and Beni Suef, Egypt, we are a high-end AI & software systems engineering firm delivering intelligent platforms that transform traditional enterprises into AI-powered powerhouses.",
-    "desc2": "Our team of award-winning engineers, data scientists, and product designers collaborate to design operating systems of the future. We bridge the gap between complex machine learning algorithms and practical commercial scaling.",
+    "subtitle": "We build the systems your business runs on.",
+    "desc1": "DevSmartX is a software company from Beni Suef and Cairo, Egypt. We build websites and online stores, mobile apps, business systems and AI automation — for an energy company, a retail brand, an HR consultancy, a contractor, a student-housing app and a large non-profit.",
+    "desc2": "We are a small team of engineers who stay with a project from the first meeting to launch and after it. You talk to the people writing the code, and you get a working version to try at every stage.",
     "visionTitle": "Our Vision",
-    "visionDesc": "To be the leading AI & Digital Transformation partner in the Middle East, setting the benchmark for architectural excellence and intelligent system engineering.",
+    "visionDesc": "To be the team Egyptian and Arab businesses call first when they want software that actually gets used.",
     "missionTitle": "Our Mission",
     "missionKey": "Our Mission",
-    "missionDesc": "To automate business complexity, elevate profit margins, and drive structural growth for our partners through robust software and custom AI integrations."
+    "missionDesc": "To take the repetitive, error-prone work off our clients' desks — with clear systems, clean data and automation that saves real hours."
   },
   "Solutions": {
-    "title": "Solutions Universe",
-    "subtitle": "Harness the power of neural systems and custom enterprise architecture.",
+    "title": "What We Build",
+    "subtitle": "Six things we do well — each one already running for a real client.",
     "ai_agents": "AI Agents",
     "ai_agents_desc": "Autonomous agents designed to manage operations, customer support, and complex database tasks without human latency.",
     "computer_vision": "Computer Vision",
@@ -47,64 +38,21 @@
     "enterprise": "Enterprise Systems",
     "enterprise_desc": "High-availability custom ERP platforms, web platforms, and mobile apps built to scale for millions of active users."
   },
-  "Projects": {
-    "title": "Featured Projects",
-    "subtitle": "Step into our digital showcase of engineered innovations.",
-    "filterAll": "All",
-    "filterAI": "AI Solutions",
-    "filterWeb": "Web Platforms",
-    "filterMobile": "Mobile Apps",
-    "filterERP": "ERP & Enterprise",
-    "filterAutomation": "Automation",
-    "viewProject": "Deep Dive Project",
-    "visitLive": "Visit Platform",
-    "techUsed": "Technologies Used",
-    "impactMetrics": "Business Impact",
-    "back": "Back to Universe"
-  },
-  "Stats": {
-    "projects": "25+",
-    "projects_label": "Projects Delivered",
-    "satisfaction": "98%",
-    "satisfaction_label": "Client Satisfaction",
-    "hours": "1000+",
-    "hours_label": "Hours of AI Development",
-    "support": "24/7",
-    "support_label": "Technical Partnership"
-  },
   "TechStack": {
     "title": "Technology Stack",
-    "subtitle": "Robust, modern engineering layers designed for speed and long-term horizontal scaling."
-  },
-  "Testimonials": {
-    "title": "Testimonials",
-    "subtitle": "Holographic projections of trust from our enterprise partners."
+    "subtitle": "Proven, modern tools — chosen so your system stays fast and easy to grow."
   },
   "Profile": {
     "title": "Company Profile",
     "subtitle": "DevSmartX at a Glance",
-    "desc": "Download our comprehensive company profile to explore our complete technological capabilities, enterprise case studies, and engineering framework details.",
-    "foundedLabel": "Founded",
-    "foundedValue": "Cairo & Beni Suef, Egypt (Serving Global Clients)",
-    "sizeLabel": "Specialization",
-    "sizeValue": "Enterprise Software & AI Integration",
-    "specsLabel": "Core Stack",
-    "specsValue": "Next.js, Python, TensorFlow, PyTorch, ASP.NET Core",
+    "desc": "Our company profile in one PDF: what we do, how we work, and the projects behind it.",
+    "foundedLabel": "Based in",
+    "foundedValue": "Beni Suef & Cairo, Egypt",
+    "sizeLabel": "What we do",
+    "sizeValue": "Websites, mobile apps, business systems & AI automation",
+    "specsLabel": "Core stack",
+    "specsValue": "Next.js, Python, ASP.NET Core, iOS & Android",
     "downloadBtn": "Download Profile PDF",
     "downloading": "Downloading..."
-  },
-  "Contact": {
-    "title": "Initiate Connection",
-    "subtitle": "Establish a direct link with our engineering team to build the future.",
-    "name": "Full Name",
-    "email": "Business Email",
-    "company": "Company Name",
-    "message": "Message / Project Brief",
-    "service": "Service of Interest",
-    "selectService": "Select a Service...",
-    "submit": "Initiate Project Link",
-    "sending": "Establishing Link...",
-    "success": "Connection established successfully. Our agents will reach out shortly.",
-    "error": "Failed to transmit data. Please try again or contact us via WhatsApp."
   }
 }

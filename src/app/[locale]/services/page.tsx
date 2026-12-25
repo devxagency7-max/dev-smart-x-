@@ -1,34 +1,29 @@
-import { getServices } from "@/lib/data-service";
-import type { Metadata } from "next";
-import ServicesClientPage from "./ServicesClientPage";
+import { setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";import SolutionsSection from "@/components/sections/SolutionsSection";
+import TechStackSection from "@/components/sections/TechStackSection";
+import ContactSection from "@/components/sections/ContactSection";
+import PCBSeparator from "@/components/PCBSeparator";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "Services | DevSmartX — AI & Software Engineering",
-    description:
-      "Explore DevSmartX's full range of AI solutions, enterprise software, automation pipelines, and digital transformation services.",
-  };
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  return pageMetadata(locale, "/services",
+    { en: "Services", ar: "خدماتنا" },
+    { en: "Websites and e-commerce, mobile apps, business systems, AI automation, AI for hiring and documents, and computer vision — by DevSmartX.",
+      ar: "مواقع ومتاجر، تطبيقات موبايل، أنظمة إدارة، أتمتة بالذكاء الاصطناعي، ذكاء اصطناعي للتوظيف والمستندات، والرؤية بالكاميرات — من DevSmartX." });
 }
 
-export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ServicesPage({ params }: Props) {
   const { locale } = await params;
-  const services = await getServices();
+  setRequestLocale(locale);
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: locale === "ar" ? "الرئيسية" : "Home", item: `https://devsmartx.com/${locale}` },
-              { "@type": "ListItem", position: 2, name: locale === "ar" ? "خدماتنا" : "Services", item: `https://devsmartx.com/${locale}/services` },
-            ],
-          }),
-        }}
-      />
-      <ServicesClientPage services={services} />
-    </>
+    <div className="pt-16">
+      <SolutionsSection />
+      <PCBSeparator />
+      <TechStackSection />
+      <PCBSeparator />
+      <ContactSection />
+    </div>
   );
 }

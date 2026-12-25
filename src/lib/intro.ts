@@ -14,7 +14,8 @@ export const INTRO_DONE_EVENT = "devx:intro-done";
 
 export function isIntroDone(): boolean {
   if (typeof document === "undefined") return true;
-  return document.documentElement.dataset.introDone === "1";
+  const { introDone, introSeen } = document.documentElement.dataset;
+  return introDone === "1" || introSeen === "1";
 }
 
 /**

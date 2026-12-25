@@ -4,11 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, X, Share2, Send } from "lucide-react";
-import { useRealtimeDoc } from "@/lib/useRealtimeCollection";
-
-interface FloatingSocialDockProps {
-  settings: any;
-}
+import { SITE, mailtoLink, whatsappLink } from "@/content/site";
 
 // ── SVG Icons ──────────────────────────────────────────────────────────────
 const WhatsAppIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
@@ -51,19 +47,17 @@ const LinkedinIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
 
 // ── WhatsApp Chat Popup ────────────────────────────────────────────────────
 function WhatsAppChatPopup({
-  whatsapp,
   onClose,
   isRtl,
 }: {
-  whatsapp: string;
   onClose: () => void;
   isRtl: boolean;
 }) {
-  const waUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+  const waUrl = whatsappLink(
     isRtl
       ? "مرحباً فريق DevSmartX، أنا مهتم بالتعاون معكم."
       : "Hello DevSmartX team, I am interested in starting a project."
-  )}`;
+  );
 
   return (
     <motion.div
@@ -105,9 +99,8 @@ function WhatsAppChatPopup({
         <div className="flex justify-start">
           <div className="bg-white rounded-tl-sm rounded-tr-2xl rounded-br-2xl rounded-bl-2xl px-4 py-2.5 max-w-[85%] shadow-sm">
             <p className="text-[#303030] text-sm leading-relaxed">
-              {isRtl ? "مرحباً 👋، أهلاً بك في DevX" : "Hello 👋, welcome to DevX"}
+              {isRtl ? "أهلاً 👋 معاك فريق DevSmartX" : "Hi 👋 this is the DevSmartX team"}
             </p>
-            <p className="text-[#8696A0] text-[10px] text-right mt-1">10:00 AM</p>
           </div>
         </div>
 
@@ -115,9 +108,8 @@ function WhatsAppChatPopup({
         <div className="flex justify-start">
           <div className="bg-white rounded-tl-sm rounded-tr-2xl rounded-br-2xl rounded-bl-2xl px-4 py-2.5 max-w-[85%] shadow-sm">
             <p className="text-[#303030] text-sm leading-relaxed">
-              {isRtl ? "كيف يمكننا مساعدتك؟" : "Can we help you?"}
+              {isRtl ? "نقدر نساعدك إزاي؟" : "How can we help?"}
             </p>
-            <p className="text-[#8696A0] text-[10px] text-right mt-1">10:01 AM</p>
           </div>
         </div>
       </div>
@@ -131,15 +123,14 @@ function WhatsAppChatPopup({
         style={{ background: "#25D366" }}
       >
         <Send className="w-4 h-4" />
-        <span>{isRtl ? "إرسال رسالة" : "Send Messages"}</span>
+        <span>{isRtl ? "ابدأ المحادثة" : "Start the chat"}</span>
       </a>
     </motion.div>
   );
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────
-export default function FloatingSocialDock({ settings: initialSettings }: FloatingSocialDockProps) {
-  const settings = useRealtimeDoc("settings", "global", initialSettings);
+export default function FloatingSocialDock() {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [isOpen, setIsOpen] = useState(false);
@@ -163,7 +154,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: "Telegram",
       icon: TelegramIcon,
-      href: settings.socials?.telegram || "https://t.me/+201107130093",
+      href: SITE.socials.telegram,
       color: "bg-[#0088cc] text-white",
       glow: "rgba(0, 136, 204, 0.4)",
       brand: "#29A9EA",
@@ -171,7 +162,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: "LinkedIn",
       icon: LinkedinIcon,
-      href: settings.socials?.linkedin || "https://linkedin.com/company/devsmartx",
+      href: SITE.socials.linkedin,
       color: "bg-[#0077b5] text-white",
       glow: "rgba(0, 119, 181, 0.4)",
       brand: "#0A85D9",
@@ -179,7 +170,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: "Instagram",
       icon: InstagramIcon,
-      href: settings.socials?.instagram || "https://www.instagram.com/dev_smart_x/",
+      href: SITE.socials.instagram,
       color: "bg-gradient-to-br from-[#833ab4] via-[#fd1d1d] to-[#fcb045] text-white",
       glow: "rgba(225, 48, 108, 0.4)",
       brand: "#E1306C",
@@ -188,7 +179,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: "TikTok",
       icon: TikTokIcon,
-      href: settings.socials?.tiktok || "https://www.tiktok.com/@dev.x98",
+      href: SITE.socials.tiktok,
       color: "bg-[#010101] text-white border border-white/10",
       glow: "rgba(255, 255, 255, 0.2)",
       brand: "#25F4EE",
@@ -196,7 +187,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: "Facebook",
       icon: FacebookIcon,
-      href: settings.socials?.facebook || "https://www.facebook.com/profile.php?id=61583095754836",
+      href: SITE.socials.facebook,
       color: "bg-[#1877f2] text-white",
       glow: "rgba(24, 119, 242, 0.4)",
       brand: "#1877F2",
@@ -204,7 +195,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
     {
       name: isRtl ? "بريد إلكتروني" : "Email",
       icon: Mail,
-      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(settings.email)}`,
+      href: mailtoLink(isRtl ? "استفسار" : "Enquiry"),
       color: "bg-[#5FA8FF] text-brand-navy",
       glow: "rgba(95, 168, 255, 0.5)",
       brand: "#5FA8FF",
@@ -218,7 +209,6 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
         <AnimatePresence>
           {showWaPopup && (
             <WhatsAppChatPopup
-              whatsapp={settings.whatsapp || "201107130093"}
               onClose={() => setShowWaPopup(false)}
               isRtl={isRtl}
             />
@@ -227,7 +217,7 @@ export default function FloatingSocialDock({ settings: initialSettings }: Floati
 
         {/* Phone button — above WhatsApp */}
         <a
-          href={`tel:${settings.phone || "+201107130093"}`}
+          href={`tel:${SITE.phoneHref}`}
           className="relative flex items-center justify-center gap-2 h-11 w-11 sm:h-12 sm:w-auto sm:justify-start sm:pl-3 sm:pr-4 rounded-full text-white font-semibold text-sm transition-all duration-300 hover:scale-105 active:scale-95"
           style={{
             background: "#2F6FE4",

@@ -32,7 +32,14 @@ const REVEAL_MS = 1300;
 const REDUCED_HOLD_MS = 700;
 const REDUCED_REVEAL_MS = 360;
 
-const MARK_SRC = "/logo.png";
+const MARK_SRC = "/logo.webp";
+
+// The full curtain plays once per browser session. Later page loads in the
+// same session skip it: this runs in <head> before first paint and marks the
+// document, and the CSS hides the overlay for a marked document, so a repeat
+// visitor never sees (or waits for) the curtain at all.
+export const INTRO_SESSION_KEY = "devx-intro-seen";
+export const INTRO_SEEN_SCRIPT = `try{if(sessionStorage.getItem("${INTRO_SESSION_KEY}")){document.documentElement.dataset.introSeen="1"}}catch(e){}`;
 
 export default function BrandIntro() {
   const locale = useLocale();
@@ -49,6 +56,17 @@ export default function BrandIntro() {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+
+    const skip = document.documentElement.dataset.introSeen === "1";
+    try { sessionStorage.setItem(INTRO_SESSION_KEY, "1"); } catch { /* private mode */ }
+
+    if (skip) {
+      document.documentElement.dataset.introDone = "1";
+      document.getElementById("site-shell")?.classList.add("is-settled");
+      window.dispatchEvent(new Event(INTRO_DONE_EVENT));
+      setGone(true);
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = reduced ? REDUCED_HOLD_MS : HOLD_MS;

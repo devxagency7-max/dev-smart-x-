@@ -1,11 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DevXLogo from "./DevXLogo";
-import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
+import { SITE, mailtoLink, whatsappLink } from "@/content/site";
 import { scrollToSection } from "./Navbar";
 import SocialTooltipCard from "./SocialTooltipCard";
 
@@ -14,20 +13,6 @@ export default function Footer() {
   const tNav = useTranslations("Nav");
   const isRtl = locale === "ar";
   const currentYear = new Date().getFullYear();
-  const router = useRouter();
-  const secretClicks = useRef(0);
-  const secretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleSecretClick = () => {
-    secretClicks.current += 1;
-    if (secretTimer.current) clearTimeout(secretTimer.current);
-    if (secretClicks.current >= 5) {
-      secretClicks.current = 0;
-      router.push("/admin/login");
-      return;
-    }
-    secretTimer.current = setTimeout(() => { secretClicks.current = 0; }, 1500);
-  };
 
   const navLinks = [
     { label: tNav("about"),      anchor: "about"     },
@@ -40,7 +25,7 @@ export default function Footer() {
 
   const socialLinks = [
     {
-      href: "https://www.facebook.com/profile.php?id=61583095754836",
+      href: SITE.socials.facebook,
       label: "Facebook",
       gradientClass: "bg-[#1877F2]",
       accentColor: "#1877F2",
@@ -53,7 +38,7 @@ export default function Footer() {
       ),
     },
     {
-      href: "https://www.instagram.com/dev_smart_x/",
+      href: SITE.socials.instagram,
       label: "Instagram",
       gradientClass: "bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888]",
       accentColor: "#dc2743",
@@ -68,7 +53,7 @@ export default function Footer() {
       ),
     },
     {
-      href: "https://www.tiktok.com/@dev.x98",
+      href: SITE.socials.tiktok,
       label: "TikTok",
       gradientClass: "bg-black",
       accentColor: "#25F4EE",
@@ -81,7 +66,7 @@ export default function Footer() {
       ),
     },
     {
-      href: "https://t.me/+201107130093",
+      href: SITE.socials.telegram,
       label: "Telegram",
       gradientClass: "bg-[#229ED9]",
       accentColor: "#229ED9",
@@ -117,8 +102,8 @@ export default function Footer() {
 
             <p className="text-sm text-white/45 leading-[1.85] font-dm-sans max-w-sm">
               {isRtl
-                ? "شركة هندسة برمجيات وذكاء اصطناعي عالية المستوى تتخذ من القاهرة مقراً لها. نصمم أنظمة مؤسسية ذكية تتجاوز الحدود."
-                : "Cairo-based AI & software systems engineering firm. We build intelligent enterprise platforms that redefine what's operationally possible."}
+                ? "شركة برمجة من بني سويف والقاهرة. بنعمل مواقع ومتاجر وتطبيقات وأنظمة إدارة وأتمتة بالذكاء الاصطناعي."
+                : "A software company from Beni Suef and Cairo, Egypt. Websites, stores, mobile apps, business systems and AI automation."}
             </p>
 
             {/* Social links */}
@@ -172,18 +157,21 @@ export default function Footer() {
               {isRtl ? "تواصل معنا" : "Contact"}
             </h4>
             <div className="flex flex-col gap-3 font-dm-sans text-sm text-white/45">
-              <a
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=info@devsmartx.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 hover:text-brand-blue-electric transition-colors group"
-              >
-                <Mail className="w-4 h-4 text-brand-blue-glow shrink-0 group-hover:drop-shadow-[0_0_6px_rgba(95, 168, 255, 0.6)] transition-all" />
-                <span>info@devsmartx.com</span>
+              <a href={mailtoLink(isRtl ? "استفسار" : "Enquiry")} className="flex items-center gap-2.5 hover:text-brand-blue-electric transition-colors">
+                <Mail className="w-4 h-4 text-brand-blue-glow shrink-0" />
+                <span>{SITE.email}</span>
+              </a>
+              <a href={`tel:${SITE.phoneHref}`} className="flex items-center gap-2.5 hover:text-brand-blue-electric transition-colors">
+                <Phone className="w-4 h-4 text-brand-blue-glow shrink-0" />
+                <span dir="ltr">{SITE.phone}</span>
+              </a>
+              <a href={whatsappLink(isRtl ? "أهلاً DevSmartX" : "Hi DevSmartX")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-green-400 transition-colors">
+                <MessageCircle className="w-4 h-4 text-green-400 shrink-0" />
+                <span>{isRtl ? "واتساب" : "WhatsApp"}</span>
               </a>
               <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-brand-blue-glow shrink-0" />
-                <span dir="ltr">+20 11 07130093</span>
+                <MapPin className="w-4 h-4 text-brand-blue-glow shrink-0" />
+                <span>{isRtl ? SITE.location.ar : SITE.location.en}</span>
               </div>
             </div>
 
@@ -194,22 +182,12 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-dm-sans text-xs text-white/30">
-            &copy; {currentYear} <span onClick={handleSecretClick} className="cursor-default select-none">DevSmartX</span>. {isRtl ? "جميع الحقوق محفوظة." : "All rights reserved."}
+            &copy; {currentYear} DevSmartX. {isRtl ? "جميع الحقوق محفوظة." : "All rights reserved."}
           </p>
 
-          <div className="flex items-center gap-1 font-dm-sans text-xs text-white/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-blue-electric animate-pulse" />
-            <span>{isRtl ? "جميع الأنظمة تعمل بكفاءة" : "All systems operational"}</span>
-          </div>
-
-          <div className="flex items-center gap-5 font-dm-sans text-xs text-white/30">
-            <a href="#" className="hover:text-white/60 transition-colors">
-              {isRtl ? "سياسة الخصوصية" : "Privacy Policy"}
-            </a>
-            <a href="#" className="hover:text-white/60 transition-colors">
-              {isRtl ? "الشروط والأحكام" : "Terms of Service"}
-            </a>
-          </div>
+          <Link href={`/${locale}/portfolio`} className="font-dm-sans text-xs text-white/30 hover:text-white/60 transition-colors">
+            {isRtl ? "كل المشاريع" : "All projects"}
+          </Link>
         </div>
       </div>
     </footer>
