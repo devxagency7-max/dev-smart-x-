@@ -817,6 +817,41 @@ select option {
   z-index: 1;
 }
 
+/* Blueprint plate behind the Design → Build acts (JourneyBackdrop). It sits
+   under the transparent particle canvas and is hidden until GSAP fades it in. */
+.journey-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.journey-backdrop-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+.journey-backdrop-img {
+  position: absolute;
+  inset: 0;
+  background: url("/journey/blueprint.webp") right center / cover no-repeat;
+  opacity: 0.3;
+  will-change: transform;
+  /* Melt the plate's edges into the page so it never reads as a box. */
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 68% 55%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 85% at 68% 55%, #000 45%, transparent 100%);
+}
+[dir="rtl"] .journey-backdrop-stage { transform: scaleX(-1); }
+@media (max-width: 767px) {
+  .journey-backdrop-img { opacity: 0.22; background-position: 70% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-backdrop { display: none; }
+}
+
 /* ── The film ─────────────────────────────────────────────────────────────
    Baseline (reduced motion): five ordinary stacked scenes. With motion the
    same markup becomes a sticky, scrubbed stage — see the block further down.

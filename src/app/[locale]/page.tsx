@@ -12,6 +12,7 @@ import ClientShowcaseSection from "@/components/sections/ClientShowcaseSection";
 import PCBSeparator from "@/components/PCBSeparator";
 import JourneyFilm from "@/components/JourneyFilm";
 import StoryField from "@/components/StoryField";
+import JourneyBackdrop from "@/components/JourneyBackdrop";
 import SiteMotion from "@/components/SiteMotion";
 
 // Fully static: every piece of content lives in src/content and is baked in
@@ -25,6 +26,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* The hero and the five acts share one particle field: a single shot
           from the opening frame to the closing one. */}
       <div className="story">
+        <JourneyBackdrop />
         <StoryField />
         <HeroSection />
         <JourneyFilm />
