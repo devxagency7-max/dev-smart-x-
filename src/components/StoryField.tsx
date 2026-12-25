@@ -122,14 +122,39 @@ interface Layout {
 function layoutFor(w: number, h: number, rtl: boolean): Layout {
   const wide = w >= 1024;
   if (wide) {
-    return { w, h, wide, cx: rtl ? w * 0.29 : w * 0.71, cy: h * 0.52, R: Math.min(w * 0.18, h * 0.32) };
+    return { w, h, wide, cx: rtl ? w * 0.29 : w * 0.71, cy: h * 0.52, R: Math.min(w * 0.165, h * 0.3) };
   }
   return { w, h, wide, cx: w * 0.5, cy: h * 0.73, R: Math.min(w * 0.36, h * 0.15) };
 }
 
 // ── The six figures ──────────────────────────────────────────────────────
+//
+// Each act figure is drawn twice: as particles (the material that flows from
+// one figure to the next) and as an outline — the same lines, traced on top
+// once the particles have arrived, so the visitor reads "a website", "a
+// building going up", "a chart" instead of a cloud of stars.
 
-function hexField(L: Layout, n: number, r: () => number): Float32Array {
+type Poly = number[]; // flat x,y list
+interface Figure { pts: Float32Array; lines: Poly[] }
+
+function rectPoly(x: number, y: number, w: number, h: number): Poly {
+  return [x, y, x + w, y, x + w, y + h, x, y + h, x, y];
+}
+function circlePoly(cx: number, cy: number, rad: number, seg = 28): Poly {
+  const p: Poly = [];
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2 - Math.PI / 2;
+    p.push(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+  }
+  return p;
+}
+function polySegs(polys: Poly[]): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (const p of polys) for (let i = 0; i + 3 < p.length; i += 2) out.push([p[i], p[i + 1], p[i + 2], p[i + 3]]);
+  return out;
+}
+
+function hexField(L: Layout, n: number, r: () => number): Figure {
   const a = Math.max(28, Math.min(L.w, 1600) / (L.wide ? 34 : 13)); // hex radius
   const hw = Math.sqrt(3) * a; // column step
   const vh = 1.5 * a; // row step
@@ -155,96 +180,110 @@ function hexField(L: Layout, n: number, r: () => number): Float32Array {
       }
     }
   }
-  return finalize(alongSegments(segs, n, r, 0.8), n, L.w / 2, L.h / 2, L.R * 0.6, r);
+  return { pts: finalize(alongSegments(segs, n, r, 0.8), n, L.w / 2, L.h / 2, L.R * 0.6, r), lines: [] };
 }
 
-function designFigure(L: Layout, n: number, r: () => number): Float32Array {
-  const W = L.R * 2.3, H = L.R * 1.65;
+/** Act 1 — a website wireframe: window, header, hero block, three cards. */
+function designFigure(L: Layout, n: number, r: () => number): Figure {
+  const W = L.R * 2.4, H = L.R * 1.7;
   const x0 = L.cx - W / 2, y0 = L.cy - H / 2;
-  const box = (x: number, y: number, w: number, h: number) => rectSegs(x0 + x * W, y0 + y * H, w * W, h * H);
-  const frames = [
-    ...box(0.02, 0.04, 0.42, 0.34),
-    ...box(0.5, 0.04, 0.48, 0.18),
-    ...box(0.5, 0.28, 0.48, 0.68),
-    ...box(0.02, 0.44, 0.42, 0.52),
+  const X = (u: number) => x0 + u * W, Y = (v: number) => y0 + v * H;
+  const R = (u: number, v: number, w: number, h: number) => rectPoly(X(u), Y(v), w * W, h * H);
+  const Ln = (u1: number, u2: number, v: number): Poly => [X(u1), Y(v), X(u2), Y(v)];
+  const dot = W * 0.016;
+  const lines: Poly[] = [
+    R(0, 0, 1, 1),
+    Ln(0, 1, 0.12),
+    circlePoly(X(0.045), Y(0.06), dot, 12), circlePoly(X(0.085), Y(0.06), dot, 12), circlePoly(X(0.125), Y(0.06), dot, 12),
+    Ln(0.62, 0.7, 0.06), Ln(0.74, 0.82, 0.06), Ln(0.86, 0.95, 0.06),
+    R(0.05, 0.19, 0.9, 0.31),
+    Ln(0.1, 0.52, 0.28), Ln(0.1, 0.4, 0.35),
+    R(0.1, 0.41, 0.15, 0.055),
+    R(0.05, 0.57, 0.27, 0.36), R(0.365, 0.57, 0.27, 0.36), R(0.68, 0.57, 0.27, 0.36),
+    Ln(0.08, 0.24, 0.84), Ln(0.395, 0.56, 0.84), Ln(0.71, 0.87, 0.84),
   ];
-  const lines: [number, number, number, number][] = [
-    [x0 + 0.56 * W, y0 + 0.38 * H, x0 + 0.86 * W, y0 + 0.38 * H],
-    [x0 + 0.56 * W, y0 + 0.46 * H, x0 + 0.92 * W, y0 + 0.46 * H],
-    [x0 + 0.56 * W, y0 + 0.54 * H, x0 + 0.78 * W, y0 + 0.54 * H],
-    [x0 + 0.08 * W, y0 + 0.14 * H, x0 + 0.3 * W, y0 + 0.14 * H],
-  ];
-  const pts = [
-    ...alongSegments(frames, Math.round(n * 0.74), r, 1.2),
-    ...alongSegments(lines, Math.round(n * 0.16), r, 1.2),
-    ...ring(x0 + 0.74 * W, y0 + 0.76 * H, L.R * 0.07, Math.round(n * 0.1), r, L.R * 0.05),
-  ];
-  return finalize(pts, n, L.cx, L.cy, L.R * 0.35, r);
+  const pts = alongSegments(polySegs(lines), n, r, 1.1);
+  return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
 
-function buildFigure(L: Layout, n: number, r: () => number): Float32Array {
-  const widths = [0.55, 0.82, 0.4, 0.7, 0.5, 0.92, 0.46, 0.64];
-  const indent = [0, 1, 2, 2, 1, 2, 1, 0];
-  const left = L.cx - L.R * 1.15;
-  const top = L.cy - L.R * 0.78;
-  const step = L.R * 0.21;
-  const thick = Math.max(3, L.R * 0.05);
-  const pts: Pt[] = [];
-  widths.forEach((w, i) => {
-    pts.push(...fillRect(left + indent[i] * L.R * 0.14, top + i * step, w * L.R * 1.25, thick, Math.round((n * 0.66) / widths.length), r));
-  });
-  // Three blocks stacking up on the far side — the parts being assembled.
-  const bx = L.cx + L.R * 0.52, bw = L.R * 0.6, bh = L.R * 0.36;
-  const blocks = [0, 1, 2].flatMap((k) => rectSegs(bx, L.cy - L.R * 0.62 + k * (bh + L.R * 0.1), bw, bh));
-  pts.push(...alongSegments(blocks, Math.round(n * 0.34), r, 1));
-  return finalize(pts, n, L.cx, L.cy, L.R * 0.35, r);
+/** Act 2 — a building going up floor by floor, with the crane placing the next block. */
+function buildFigure(L: Layout, n: number, r: () => number): Figure {
+  const R = L.R;
+  const base = L.cy + R * 0.85;
+  const bw = R * 1.05, fh = R * 0.3, floors = 5;
+  const bx = L.cx - R * 0.95;
+  const lines: Poly[] = [[bx - R * 0.35, base, L.cx + R * 1.25, base]]; // ground
+  for (let f = 0; f < floors; f++) {
+    const y = base - (f + 1) * fh;
+    lines.push(rectPoly(bx, y, bw, fh));
+    for (let w = 0; w < 3; w++) lines.push(rectPoly(bx + bw * (0.12 + w * 0.29), y + fh * 0.28, bw * 0.18, fh * 0.44));
+  }
+  const top = base - floors * fh;
+  const mast = L.cx + R * 0.7;
+  const jibY = top - R * 0.32;
+  lines.push(
+    [mast, base, mast, jibY - R * 0.12], // mast
+    [mast - R * 0.08, base, mast, base - R * 0.12, mast + R * 0.08, base], // foot
+    [bx + bw * 0.35, jibY, mast + R * 0.45, jibY], // jib + counter-jib
+    [mast, jibY - R * 0.12, bx + bw * 0.45, jibY], // tie
+    [mast, jibY - R * 0.12, mast + R * 0.4, jibY], // tie back
+    [bx + bw * 0.62, jibY, bx + bw * 0.62, top - R * 0.16], // cable
+    rectPoly(bx + bw * 0.5, top - R * 0.16, bw * 0.24, R * 0.12), // the block on its way
+  );
+  const pts = alongSegments(polySegs(lines), n, r, 1.1);
+  return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
 
-function growthFigure(L: Layout, n: number, r: () => number): Float32Array {
+/** Act 3 — bars climbing, with a trend line and an arrow. */
+function growthFigure(L: Layout, n: number, r: () => number): Figure {
   const bw = L.R * 0.17, gap = L.R * 0.08;
   const total = BARS.length * bw + (BARS.length - 1) * gap;
   const x0 = L.cx - total / 2;
   const base = L.cy + L.R * 0.72;
   const maxH = L.R * 1.45;
-  const pts: Pt[] = [];
-  const tops: [number, number][] = [];
+  const lines: Poly[] = [[x0 - L.R * 0.1, base, x0 + total + L.R * 0.1, base]];
+  const fill: Pt[] = [];
+  const trend: Poly = [];
   BARS.forEach((b, i) => {
     const x = x0 + i * (bw + gap);
     const hgt = b * maxH;
-    pts.push(...fillRect(x, base - hgt, bw, hgt, Math.round((n * 0.62) * (b / BARS.reduce((a, c) => a + c, 0))), r));
-    tops.push([x + bw / 2, base - hgt - L.R * 0.14]);
+    lines.push(rectPoly(x, base - hgt, bw, hgt));
+    fill.push(...fillRect(x + 2, base - hgt + 2, bw - 4, hgt - 4, Math.round(n * 0.022 * b), r));
+    trend.push(x + bw / 2, base - hgt - L.R * 0.16);
   });
-  const trend: [number, number, number, number][] = [];
-  for (let i = 0; i < tops.length - 1; i++) trend.push([tops[i][0], tops[i][1], tops[i + 1][0], tops[i + 1][1]]);
-  pts.push(...alongSegments(trend, Math.round(n * 0.24), r, 1));
-  pts.push(...alongSegments([[x0 - L.R * 0.1, base + 4, x0 + total + L.R * 0.1, base + 4]], Math.round(n * 0.14), r, 1));
-  return finalize(pts, n, L.cx, L.cy, L.R * 0.35, r);
+  lines.push(trend);
+  const lx = trend[trend.length - 2], ly = trend[trend.length - 1];
+  const px = trend[trend.length - 4], py = trend[trend.length - 3];
+  const ang = Math.atan2(ly - py, lx - px), ah = L.R * 0.13;
+  lines.push([lx - Math.cos(ang - 0.5) * ah, ly - Math.sin(ang - 0.5) * ah, lx, ly, lx - Math.cos(ang + 0.5) * ah, ly - Math.sin(ang + 0.5) * ah]);
+  const pts = [...alongSegments(polySegs(lines), Math.round(n * 0.8), r, 1.1), ...fill];
+  return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
 
-function solutionsFigure(L: Layout, n: number, r: () => number): Float32Array {
-  const pts: Pt[] = [];
-  pts.push(...ring(L.cx, L.cy, L.R * 0.24, Math.round(n * 0.18), r, L.R * 0.06));
-  pts.push(...ring(L.cx, L.cy, L.R * 0.1, Math.round(n * 0.06), r, L.R * 0.08));
-  const branches: [number, number, number, number][] = [];
+/** Act 4 — one core with six connected parts around it. */
+function solutionsFigure(L: Layout, n: number, r: () => number): Figure {
+  const lines: Poly[] = [circlePoly(L.cx, L.cy, L.R * 0.24, 40), circlePoly(L.cx, L.cy, L.R * 0.1, 20)];
   for (let k = 0; k < 6; k++) {
     const ang = (Math.PI / 3) * k - Math.PI / 2;
     const c = Math.cos(ang), s = Math.sin(ang);
-    branches.push([L.cx + c * L.R * 0.32, L.cy + s * L.R * 0.32, L.cx + c * L.R * 0.86, L.cy + s * L.R * 0.86]);
-    pts.push(...ring(L.cx + c * L.R, L.cy + s * L.R, L.R * 0.12, Math.round(n * 0.055), r, L.R * 0.03));
+    lines.push([L.cx + c * L.R * 0.26, L.cy + s * L.R * 0.26, L.cx + c * L.R * 0.86, L.cy + s * L.R * 0.86]);
+    lines.push(circlePoly(L.cx + c * L.R, L.cy + s * L.R, L.R * 0.13, 22));
   }
-  pts.push(...alongSegments(branches, Math.round(n * 0.3), r, 1));
-  pts.push(...ring(L.cx, L.cy, L.R * 1.3, Math.round(n * 0.13), r, 2));
-  return finalize(pts, n, L.cx, L.cy, L.R * 0.35, r);
+  const pts = [
+    ...alongSegments(polySegs(lines), Math.round(n * 0.88), r, 1.1),
+    ...ring(L.cx, L.cy, L.R * 1.32, Math.round(n * 0.12), r, 2),
+  ];
+  return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
 
-function markFigure(L: Layout, n: number, r: () => number, mask: { w: number; h: number; pts: [number, number][] } | null): Float32Array {
+function markFigure(L: Layout, n: number, r: () => number, mask: { w: number; h: number; pts: [number, number][] } | null): Figure {
   // Upper part of the stage: the closing copy sits underneath it.
   const cx = L.w / 2, cy = L.h * (L.wide ? 0.34 : 0.3);
   if (!mask || !mask.pts.length) {
     // Until the artwork has loaded: a bold X, which is what the mark is.
     const s = Math.min(L.w * 0.32, L.h * 0.3);
     const segs: [number, number, number, number][] = [[cx - s, cy - s * 0.8, cx + s, cy + s * 0.8], [cx + s, cy - s * 0.8, cx - s, cy + s * 0.8]];
-    return finalize(alongSegments(segs, n, r, s * 0.18), n, cx, cy, s * 0.3, r);
+    return { pts: finalize(alongSegments(segs, n, r, s * 0.18), n, cx, cy, s * 0.3, r), lines: [] };
   }
   const width = L.wide ? Math.min(L.w * 0.5, 720) : L.w * 0.9;
   const scale = width / mask.w;
@@ -253,7 +292,7 @@ function markFigure(L: Layout, n: number, r: () => number, mask: { w: number; h:
     const [mx, my] = mask.pts[Math.floor(r() * mask.pts.length)];
     pts.push([cx + (mx - mask.w / 2 + (r() - 0.5)) * scale, cy + (my - mask.h / 2 + (r() - 0.5)) * scale, 0]);
   }
-  return finalize(pts, n, cx, cy, width * 0.12, r);
+  return { pts: finalize(pts, n, cx, cy, width * 0.06, r), lines: [] };
 }
 
 /** Samples the opaque pixels of the brand mark once. */
@@ -299,6 +338,7 @@ export default function StoryField() {
     let N = 0;
     let L: Layout = layoutFor(window.innerWidth, window.innerHeight, rtl);
     let shapes: Float32Array[] = [];
+    let outlines: { polys: Poly[]; lens: number[]; total: number }[] = [];
     let delay = new Float32Array(0);
     let arc = new Float32Array(0);
     let phase = new Float32Array(0);
@@ -336,7 +376,7 @@ export default function StoryField() {
         }
       }
       const r = rng(11);
-      shapes = [
+      const figs = [
         hexField(L, N, r),
         designFigure(L, N, r),
         buildFigure(L, N, r),
@@ -344,12 +384,21 @@ export default function StoryField() {
         solutionsFigure(L, N, r),
         markFigure(L, N, r, mask),
       ];
+      shapes = figs.map((f) => f.pts);
+      outlines = figs.map((f) => {
+        const lens = f.lines.map((p) => {
+          let d = 0;
+          for (let i = 0; i + 3 < p.length; i += 2) d += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
+          return d;
+        });
+        return { polys: f.lines, lens, total: lens.reduce((a, b) => a + b, 0) };
+      });
     };
 
     build();
     void loadMask("/logo-mark.webp").then((m) => {
       mask = m;
-      if (m) shapes[5] = markFigure(L, N, rng(13), m);
+      if (m) shapes[5] = markFigure(L, N, rng(13), m).pts;
     });
 
     // ── Scroll → story position (0 = hero … 5 = the mark) ──
@@ -392,21 +441,34 @@ export default function StoryField() {
       if (Math.abs(goal - s) < 0.0005) s = goal;
 
       const k = Math.min(4, Math.floor(s));
-      const f = clamp(s - k);
+      const raw = clamp(s - k);
+      // Hold: around every act the figure stays fully formed for a stretch of
+      // scroll (the first and last 18% of each step), so it can be read
+      // before it starts flowing into the next one.
+      const f = clamp((raw - 0.18) / 0.64);
       const A = shapes[k];
       const B = shapes[k + 1];
 
       // Camera: a slow yaw through the film plus a touch of pointer parallax.
+      // Gentle, and calmer still while a figure is held.
       const inHero = s < 1;
       mouse.active += ((inHero && mouse.x > -999 ? 1 : 0) - mouse.active) * (1 - Math.exp(-dt * 4));
       const px = L.wide && mouse.x > -999 ? (mouse.x / L.w - 0.5) : 0;
-      const yaw = Math.sin(s * 1.15 + time * 0.12) * 0.16 + px * 0.12;
+      const moving = Math.sin(f * Math.PI);
+      const yaw = Math.sin(s * 1.15 + time * 0.1) * (0.04 + 0.08 * moving) + px * 0.1;
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       // The camera is centred for the hero and the mark, on the stage between.
       const camAt = (idx: number) => (idx === 0 || idx === 5 ? L.w / 2 : L.cx);
       const camX = camAt(k) + (camAt(k + 1) - camAt(k)) * ease(f);
       const camY = L.h / 2;
       const focal = Math.max(L.w, L.h) * 0.9;
+      const project = (x: number, y: number) => {
+        const rx = x - camX;
+        const X = rx * cosY;
+        const Z = rx * sinY;
+        const persp = focal / (focal + Z);
+        return [camX + X * persp, camY + (y - camY) * persp];
+      };
 
       // The hero field is quieter so the type in front of it reads first.
       const heroDim = 1 - clamp(1 - s) * (L.wide ? 0.5 : 0.62);
@@ -414,6 +476,38 @@ export default function StoryField() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, L.w, L.h);
       ctx.globalCompositeOperation = "lighter";
+
+      // ── Outlines: the leaving figure fades, the arriving one is traced on
+      // like a blueprint as its particles land. ──
+      const drawOutline = (idx: number, amount: number, alpha: number) => {
+        const o = outlines[idx];
+        if (!o || !o.total || amount <= 0 || alpha <= 0.01) return;
+        let budget = o.total * amount;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        for (let pi = 0; pi < o.polys.length && budget > 0; pi++) {
+          const p = o.polys[pi];
+          let [sx, sy] = project(p[0], p[1]);
+          ctx.moveTo(sx, sy);
+          for (let i = 0; i + 3 < p.length && budget > 0; i += 2) {
+            const seg = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
+            const t = seg > budget ? budget / seg : 1;
+            [sx, sy] = project(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t);
+            ctx.lineTo(sx, sy);
+            budget -= seg;
+          }
+        }
+        ctx.stroke();
+      };
+      ctx.lineWidth = L.wide ? 1.4 : 1.15;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#7DB8FF";
+      ctx.shadowColor = "rgba(47,111,228,0.9)";
+      ctx.shadowBlur = 10;
+      drawOutline(k, 1, 0.55 * (1 - clamp(f / 0.3)));
+      drawOutline(k + 1, ease(clamp((f - 0.5) / 0.5)), 0.55);
+      ctx.shadowBlur = 0;
 
       const swirl = L.R * 0.55;
       const mr = L.wide ? 150 : 110;

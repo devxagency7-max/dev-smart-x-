@@ -11,6 +11,7 @@ import ClientShowcaseSection from "@/components/sections/ClientShowcaseSection";
 import PCBSeparator from "@/components/PCBSeparator";
 import JourneyFilm from "@/components/JourneyFilm";
 import StoryField from "@/components/StoryField";
+import SiteMotion from "@/components/SiteMotion";
 
 // Fully static: every piece of content lives in src/content and is baked in
 // at build time, so the home page is served as plain HTML from the edge.
@@ -44,6 +45,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <ProfileSection />
       <PCBSeparator />
       <ContactSection />
+
+      {/* After the film: sections are placed like floors of a building. */}
+      <SiteMotion />
     </div>
   );
 }

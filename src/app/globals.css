@@ -1808,3 +1808,79 @@ html[data-intro-seen] .devx-intro { display: none !important; }
   .devx-intro[data-phase="reveal"] .di-panel { transform: none !important; opacity: 0; }
   .devx-intro[data-phase="reveal"] .di-core { transform: none; filter: none; }
 }
+
+/* ── Floor panel: where you are in the building ─────────────────────────── */
+.floor-panel { display: none; }
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .floor-panel {
+    display: block;
+    position: fixed;
+    top: 27vh;
+    height: 46vh;
+    inset-inline-start: clamp(1.1rem, 2.2vw, 2.2rem);
+    width: 10px;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  [dir="rtl"] .floor-panel { transform: translateX(12px); }
+  .floor-panel.is-shown { opacity: 1; transform: none; }
+
+  .floor-shaft {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 4px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .floor-shaft-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleY(0);
+    transform-origin: top center;
+    background: linear-gradient(180deg, var(--color-brand-blue-electric), var(--color-brand-blue-glow));
+    box-shadow: 0 0 10px rgba(95, 168, 255, 0.6);
+    transition: transform 0.15s linear;
+  }
+
+  .floor-stop {
+    position: absolute;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    transform: translateY(-50%);
+  }
+  .floor-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #05080d;
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+  .floor-stop.is-passed .floor-dot { border-color: rgba(95, 168, 255, 0.6); background: rgba(47, 111, 228, 0.5); }
+  .floor-stop.is-active .floor-dot {
+    border-color: var(--color-brand-blue-glow);
+    background: var(--color-brand-blue-glow);
+    box-shadow: 0 0 14px rgba(95, 168, 255, 0.9);
+    transform: scale(1.25) rotate(45deg);
+  }
+  .floor-label {
+    white-space: nowrap;
+    font-family: var(--font-syne);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  [dir="rtl"] .floor-label { letter-spacing: 0.02em; transform: translateX(6px); }
+  .floor-label b { color: var(--color-brand-blue-glow); font-weight: 700; margin-inline-end: 0.3rem; }
+  .floor-stop.is-active .floor-label { opacity: 1; transform: none; }
+}

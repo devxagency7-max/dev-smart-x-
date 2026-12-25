@@ -75,7 +75,9 @@ export default function JourneyFilm() {
           tl.to(p, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.4, stagger: 0.035, ease: "power2.out" }, i - 0.46);
         }
         if (i < ACT_COUNT - 1) {
-          tl.to(p, { autoAlpha: 0, y: -46, filter: "blur(8px)", duration: 0.36, stagger: 0.03, ease: "power2.in" }, i + 0.12);
+          // Leaves once the figure behind it starts to move (StoryField holds
+          // each figure for the first 18% of the next step).
+          tl.to(p, { autoAlpha: 0, y: -46, filter: "blur(8px)", duration: 0.3, stagger: 0.03, ease: "power2.in" }, i + 0.2);
         }
       });
       tl.to({}, { duration: 0.01 }, ACT_COUNT - 1);
