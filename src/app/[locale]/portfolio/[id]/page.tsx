@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowUpRight, Globe, Lock, Check, MessageCircle } from "lucide-react";
-import { PROJECTS, CATEGORY_LABELS, getProject, type ProjectLink, type ProjectShot } from "@/content/projects";
+import { PROJECTS, CATEGORY_LABELS, getProject, shotFor, type ProjectLink, type ProjectShot } from "@/content/projects";
 import { SITE, whatsappLink } from "@/content/site";
 import { pageMetadata } from "@/lib/page-meta";
 import ProjectCard from "@/components/ProjectCard";
@@ -75,8 +75,9 @@ export default async function ProjectPage({ params }: Props) {
 
   const isAr = locale === "ar";
   const L = (b: { en: string; ar: string }) => (isAr ? b.ar : b.en);
-  const desktop = (p.gallery ?? []).filter((g) => g.frame !== "phone");
-  const phones = (p.gallery ?? []).filter((g) => g.frame === "phone");
+  const gallery = (p.gallery ?? []).map((g) => ({ ...g, src: shotFor(g.src, locale) }));
+  const desktop = gallery.filter((g) => g.frame !== "phone");
+  const phones = gallery.filter((g) => g.frame === "phone");
   const others = PROJECTS.filter((o) => o.id !== p.id).slice(0, 3);
 
   const jsonLd = {
@@ -162,6 +163,13 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         ) : desktop[0] ? (
           <DesktopShot shot={desktop[0]} alt={L(desktop[0].alt)} />
+        ) : phones.length > 0 ? (
+          // A mobile-only project: its screens, side by side at one size.
+          <div className="flex gap-6 overflow-x-auto pb-4 -mx-6 px-6 snap-x [scrollbar-width:thin] md:justify-center">
+            {phones.map((s) => (
+              <div key={s.src} className="snap-center"><PhoneShot shot={s} alt={L(s.alt)} /></div>
+            ))}
+          </div>
         ) : null}
 
         {/* ── Results ── */}
@@ -207,7 +215,7 @@ export default async function ProjectPage({ params }: Props) {
         </section>
 
         {/* ── Gallery ── */}
-        {!p.confidential && (desktop.length > 1 || phones.length > 0) && (
+        {!p.confidential && (desktop.length > 1 || (desktop.length > 0 && phones.length > 0)) && (
           <section className="flex flex-col gap-8">
             <h2 className="font-syne font-bold text-xl text-white">{isAr ? "من جوه المشروع" : "A closer look"}</h2>
             {desktop.length > 1 && (
@@ -215,7 +223,7 @@ export default async function ProjectPage({ params }: Props) {
                 {desktop.slice(1).map((s) => <DesktopShot key={s.src} shot={s} alt={L(s.alt)} />)}
               </div>
             )}
-            {phones.length > 0 && (
+            {desktop.length > 0 && phones.length > 0 && (
               <div className="flex gap-6 overflow-x-auto pb-4 -mx-6 px-6 snap-x [scrollbar-width:thin] md:justify-center">
                 {phones.map((s) => (
                   <div key={s.src} className="snap-center"><PhoneShot shot={s} alt={L(s.alt)} /></div>

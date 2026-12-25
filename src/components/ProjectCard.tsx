@@ -31,10 +31,10 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="absolute inset-0 digital-grid opacity-25" />
             <div
-              className="relative w-28 h-28 rounded-3xl flex items-center justify-center p-4 shadow-2xl transition-transform duration-500 group-hover:scale-105"
+              className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-[2rem] overflow-hidden flex items-center justify-center p-2 shadow-2xl transition-transform duration-500 group-hover:scale-105"
               style={{ background: project.logoBg, boxShadow: `0 0 50px ${accent}33` }}
             >
-              <img src={project.clientLogo} alt={L(project.client)} className="max-w-full max-h-full object-contain" loading="lazy" decoding="async" />
+              <img src={project.clientLogo} alt={L(project.client)} className="w-full h-full object-contain scale-125" loading="lazy" decoding="async" />
             </div>
           </div>
         ) : phoneCover ? (
@@ -78,8 +78,8 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
       {/* Body */}
       <div className="p-6 flex flex-col flex-grow gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center p-1 shrink-0" style={{ background: project.logoBg }}>
-            <img src={project.clientLogo} alt="" className="max-w-full max-h-full object-contain" loading="lazy" decoding="async" />
+          <span className="w-9 h-9 rounded-lg flex items-center justify-center p-0.5 shrink-0 overflow-hidden" style={{ background: project.logoBg }}>
+            <img src={project.clientLogo} alt="" className="w-full h-full object-contain scale-110" loading="lazy" decoding="async" />
           </span>
           <span className="text-[11px] font-syne font-bold tracking-wide text-white/55">
             {L(project.client)} <span className="text-white/25">· {L(project.sector)}</span>

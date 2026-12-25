@@ -110,7 +110,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Next.js", "E-commerce", "Admin panel", "Telegram Bot", "Shipping API"],
     links: [{ kind: "website", href: "https://545-eg.com" }],
-    cover: "/work/545/home.webp",
+    cover: "/work/545/cover.webp",
     gallery: [
       { src: "/work/545/home.webp", frame: "desktop", alt: { en: "545 home page", ar: "الصفحة الرئيسية لمتجر 545" } },
       { src: "/work/545/shop.webp", frame: "desktop", alt: { en: "Catalogue with filters", ar: "صفحة المنتجات بالفلاتر" } },
@@ -175,11 +175,11 @@ export const PROJECTS: Project[] = [
     ],
     cover: "/work/khaleek/app-3.webp",
     gallery: [
-      { src: "/work/khaleek/app-3.webp", frame: "plain", alt: { en: "Home: featured and recent places", ar: "الرئيسية: سكن مميز ومضاف حديثاً" } },
-      { src: "/work/khaleek/app-4.webp", frame: "plain", alt: { en: "Apartment details and booking", ar: "تفاصيل الشقة والحجز" } },
-      { src: "/work/khaleek/app-2.webp", frame: "plain", alt: { en: "App screen", ar: "شاشة من التطبيق" } },
-      { src: "/work/khaleek/app-5.webp", frame: "plain", alt: { en: "App screen", ar: "شاشة من التطبيق" } },
-      { src: "/work/khaleek/app-1.webp", frame: "plain", alt: { en: "Launch screen", ar: "شاشة البداية" } },
+      { src: "/work/khaleek/screen-3.webp", frame: "phone", alt: { en: "Home: featured and recent places", ar: "الرئيسية: سكن مميز ومضاف حديثاً" } },
+      { src: "/work/khaleek/screen-4.webp", frame: "phone", alt: { en: "Apartment details and booking", ar: "تفاصيل الشقة والحجز" } },
+      { src: "/work/khaleek/screen-2.webp", frame: "phone", alt: { en: "App screen", ar: "شاشة من التطبيق" } },
+      { src: "/work/khaleek/screen-5.webp", frame: "phone", alt: { en: "App screen", ar: "شاشة من التطبيق" } },
+      { src: "/work/khaleek/screen-1.webp", frame: "phone", alt: { en: "Launch screen", ar: "شاشة البداية" } },
     ],
     accent: "#2fbf9b",
   },
@@ -367,4 +367,14 @@ export function getClients() {
     else seen.set(key, { name: p.client, logo: p.clientLogo, logoBg: p.logoBg, sector: p.sector, projects: [p], website });
   }
   return [...seen.values()];
+}
+
+/**
+ * 545 runs in two languages, so its screenshots exist twice: the Arabic site
+ * for the Arabic page, the English site (under /work/545/en/) for the English
+ * page. Every other image is shared.
+ */
+const EN_545 = /^\/work\/545\/(home|shop|product|sixpack|mobile-home|mobile-product|mobile-sixpack)\.webp$/;
+export function shotFor(src: string, locale: string): string {
+  return locale === "en" && EN_545.test(src) ? src.replace("/work/545/", "/work/545/en/") : src;
 }
