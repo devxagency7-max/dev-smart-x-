@@ -110,7 +110,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Next.js", "E-commerce", "Admin panel", "Telegram Bot", "Shipping API"],
     links: [{ kind: "website", href: "https://545-eg.com" }],
-    cover: "/work/545/cover.webp",
+    cover: "/work/545/home.webp",
     gallery: [
       { src: "/work/545/home.webp", frame: "desktop", alt: { en: "545 home page", ar: "الصفحة الرئيسية لمتجر 545" } },
       { src: "/work/545/shop.webp", frame: "desktop", alt: { en: "Catalogue with filters", ar: "صفحة المنتجات بالفلاتر" } },

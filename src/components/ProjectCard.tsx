@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { ArrowUpRight, Lock } from "lucide-react";
-import { CATEGORY_LABELS, type Project } from "@/content/projects";
+import { CATEGORY_LABELS, shotFor, type Project } from "@/content/projects";
 
 // One card for the home grid and the portfolio page.
 //  - A desktop screenshot fills the cover.
@@ -16,6 +16,7 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
 
   const phoneCover = project.gallery?.find((g) => g.src === project.cover)?.frame === "phone";
   const accent = project.accent;
+  const cover = project.cover ? shotFor(project.cover, locale) : undefined;
 
   return (
     <Link
@@ -40,7 +41,7 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
         ) : phoneCover ? (
           <div className="absolute inset-0 flex items-end justify-center">
             <img
-              src={project.cover}
+              src={cover}
               alt={L(project.title)}
               loading="lazy"
               decoding="async"
@@ -50,7 +51,7 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
         ) : (
           <>
             <img
-              src={project.cover}
+              src={cover}
               alt={L(project.title)}
               loading="lazy"
               decoding="async"

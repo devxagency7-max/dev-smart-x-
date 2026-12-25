@@ -12,6 +12,7 @@ import ClientShowcaseSection from "@/components/sections/ClientShowcaseSection";
 import PCBSeparator from "@/components/PCBSeparator";
 import JourneyFilm from "@/components/JourneyFilm";
 import StoryField from "@/components/StoryField";
+import BuildScene3D from "@/components/BuildScene3D";
 import SiteMotion from "@/components/SiteMotion";
 
 // Fully static: every piece of content lives in src/content and is baked in
@@ -26,6 +27,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           from the opening frame to the closing one. */}
       <div className="story">
         <StoryField />
+        <BuildScene3D />
         <HeroSection />
         <JourneyFilm />
       </div>
