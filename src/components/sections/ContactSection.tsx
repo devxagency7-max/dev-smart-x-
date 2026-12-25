@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, MessageCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { SITE, whatsappLink, mailtoLink } from "@/content/site";
 import { SERVICES } from "@/content/services";
 
-// No backend: the form writes the message and hands it to WhatsApp or to the
-// visitor's mail app, addressed to the company. Nothing is stored anywhere.
+// Two ways out: WhatsApp (the message is handed to the visitor's WhatsApp) or
+// email, sent straight to the company inbox by /api/contact (Resend). If the
+// email can't be sent, the visitor's own mail app opens as a fallback.
 const INPUT =
   "px-4 py-3.5 rounded-xl bg-white/[0.02] border border-white/10 text-white font-dm-sans text-sm focus:border-brand-cyan focus:shadow-[0_0_15px_rgba(0,212,255,0.15)] focus:bg-white/[0.05] focus:outline-none transition-all duration-300";
 const LABEL = "font-syne text-[11px] text-white/50 tracking-wider font-semibold";
@@ -17,15 +18,16 @@ export default function ContactSection() {
   const locale = useLocale();
   const isRtl = locale === "ar";
 
-  const [form, setForm] = useState({ name: "", company: "", service: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", company: "", service: "", message: "", website: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
 
   const compose = () => {
     const svc = SERVICES.find((s) => s.id === form.service);
     const svcName = svc ? (isRtl ? svc.title.ar : svc.title.en) : "—";
     return isRtl
-      ? `أهلاً DevSmartX 👋\n\nالاسم: ${form.name}\nالشركة: ${form.company || "—"}\nالخدمة: ${svcName}\n\n${form.message}`
-      : `Hi DevSmartX 👋\n\nName: ${form.name}\nCompany: ${form.company || "—"}\nService: ${svcName}\n\n${form.message}`;
+      ? `أهلاً DevSmartX 👋\n\nالاسم: ${form.name}\nالشركة: ${form.company || "—"}\nالخدمة: ${svcName}${form.phone ? `\nالموبايل: ${form.phone}` : ""}\n\n${form.message}`
+      : `Hi DevSmartX 👋\n\nName: ${form.name}\nCompany: ${form.company || "—"}\nService: ${svcName}${form.phone ? `\nPhone: ${form.phone}` : ""}\n\n${form.message}`;
   };
 
   const valid = () => {
@@ -43,10 +45,33 @@ export default function ContactSection() {
     window.open(whatsappLink(compose()), "_blank", "noopener,noreferrer");
   };
 
-  const sendEmail = () => {
+  const sendEmail = async () => {
     if (!valid()) return;
-    const subject = isRtl ? `مشروع جديد — ${form.name}` : `New project — ${form.name}`;
-    window.location.href = mailtoLink(subject, compose());
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      setError(isRtl ? "اكتب إيميلك عشان نقدر نرد عليك." : "Add your email so we can reply.");
+      return;
+    }
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, locale }),
+      });
+      if (res.status === 429) {
+        setStatus("idle");
+        setError(isRtl ? "بعتّ رسايل كتير ورا بعض — جرّب كمان شوية أو كلمنا واتساب." : "Too many messages in a row — try again shortly, or reach us on WhatsApp.");
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus("sent");
+      setForm({ name: "", email: "", phone: "", company: "", service: "", message: "", website: "" });
+    } catch {
+      // The message still gets to us: through the visitor's own mail app.
+      setStatus("idle");
+      const subject = isRtl ? `مشروع جديد — ${form.name}` : `New project — ${form.name}`;
+      window.location.href = mailtoLink(subject, compose());
+    }
   };
 
   const channels = [
@@ -95,7 +120,7 @@ export default function ContactSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <form onSubmit={sendWhatsApp} className="glass-panel p-8 md:p-10 rounded-3xl flex flex-col gap-6 w-full border border-white/5 shadow-2xl" noValidate>
+            <form onSubmit={sendWhatsApp} className="relative glass-panel p-8 md:p-10 rounded-3xl flex flex-col gap-6 w-full border border-white/5 shadow-2xl" noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <label className="flex flex-col gap-2">
                   <span className={LABEL}>{isRtl ? "اسمك" : "Your name"} *</span>
@@ -106,6 +131,19 @@ export default function ContactSection() {
                   <input type="text" autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className={INPUT} />
                 </label>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <label className="flex flex-col gap-2">
+                  <span className={LABEL}>{isRtl ? "الإيميل" : "Email"} <span className="text-white/30 font-normal">{isRtl ? "(للإرسال بالإيميل)" : "(to send by email)"}</span></span>
+                  <input type="email" dir="ltr" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={INPUT} />
+                </label>
+                <label className="flex flex-col gap-2">
+                  <span className={LABEL}>{isRtl ? "الموبايل" : "Phone"}</span>
+                  <input type="tel" dir="ltr" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={INPUT} />
+                </label>
+              </div>
+              {/* Honeypot: hidden from people, filled by bots. */}
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} className="absolute -left-[9999px] w-px h-px opacity-0" />
 
               <label className="flex flex-col gap-2">
                 <span className={LABEL}>{isRtl ? "محتاج إيه؟" : "What do you need?"}</span>
@@ -125,6 +163,12 @@ export default function ContactSection() {
               </label>
 
               {error && <p className="text-xs text-red-400 font-dm-sans" role="alert">{error}</p>}
+              {status === "sent" && (
+                <p className="flex items-center gap-2 text-sm text-green-400 font-dm-sans" role="status">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  {isRtl ? "رسالتك وصلتنا — هنرد عليك على إيميلك في أقرب وقت." : "Got it — we'll reply to your email shortly."}
+                </p>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
                 <button
@@ -137,10 +181,11 @@ export default function ContactSection() {
                 <button
                   type="button"
                   onClick={sendEmail}
-                  className="py-4 rounded-xl font-bold text-sm bg-brand-navy border border-brand-cyan/35 text-white hover:text-brand-cyan transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer"
+                  disabled={status === "sending"}
+                  className="py-4 rounded-xl disabled:opacity-60 disabled:cursor-wait font-bold text-sm bg-brand-navy border border-brand-cyan/35 text-white hover:text-brand-cyan transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <Send className="w-4 h-4 text-brand-cyan rtl:-scale-x-100" />
-                  {isRtl ? "ابعت بالإيميل" : "Send by email"}
+                  {status === "sending" ? <Loader2 className="w-4 h-4 text-brand-cyan animate-spin" /> : <Send className="w-4 h-4 text-brand-cyan rtl:-scale-x-100" />}
+                  {status === "sending" ? (isRtl ? "بيتبعت..." : "Sending...") : isRtl ? "ابعت بالإيميل" : "Send by email"}
                 </button>
               </div>
             </form>

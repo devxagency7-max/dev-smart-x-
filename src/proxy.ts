@@ -8,6 +8,6 @@ export const proxy = createMiddleware({
 });
 
 export const config = {
-  // Skip Next internals and static files (anything with an extension).
-  matcher: ['/((?!_next|.*\\..*).*)']
+  // Skip the API, Next internals and static files (anything with an extension).
+  matcher: ['/((?!api|_next|.*\\..*).*)']
 };
