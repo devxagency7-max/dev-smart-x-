@@ -207,34 +207,35 @@ function designFigure(L: Layout, n: number, r: () => number): Figure {
   return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
 
-/** Act 2 — a building going up floor by floor, with the crane placing the next block. */
+/** Act 2 — an AI processor: the package, the die, its pins and the traces leaving it. */
 function buildFigure(L: Layout, n: number, r: () => number): Figure {
   const R = L.R;
-  const base = L.cy + R * 0.85;
-  const bw = R * 1.05, fh = R * 0.3, floors = 5;
-  const bx = L.cx - R * 0.95;
-  const lines: Poly[] = [[bx - R * 0.35, base, L.cx + R * 1.25, base]]; // ground
-  for (let f = 0; f < floors; f++) {
-    const y = base - (f + 1) * fh;
-    lines.push(rectPoly(bx, y, bw, fh));
-    for (let w = 0; w < 3; w++) lines.push(rectPoly(bx + bw * (0.12 + w * 0.29), y + fh * 0.28, bw * 0.18, fh * 0.44));
+  const cx = L.cx, cy = L.cy;
+  const S = R * 1.1, d = R * 0.52;
+  const lines: Poly[] = [rectPoly(cx - S / 2, cy - S / 2, S, S), rectPoly(cx - d / 2, cy - d / 2, d, d)];
+  // neural lines on the die
+  for (let k = 1; k < 4; k++) {
+    const t = cy - d / 2 + (d * k) / 4;
+    lines.push([cx - d / 2, t, cx + d / 2, t]);
   }
-  const top = base - floors * fh;
-  const mast = L.cx + R * 0.7;
-  const jibY = top - R * 0.32;
-  lines.push(
-    [mast, base, mast, jibY - R * 0.12], // mast
-    [mast - R * 0.08, base, mast, base - R * 0.12, mast + R * 0.08, base], // foot
-    [bx + bw * 0.35, jibY, mast + R * 0.45, jibY], // jib + counter-jib
-    [mast, jibY - R * 0.12, bx + bw * 0.45, jibY], // tie
-    [mast, jibY - R * 0.12, mast + R * 0.4, jibY], // tie back
-    [bx + bw * 0.62, jibY, bx + bw * 0.62, top - R * 0.16], // cable
-    rectPoly(bx + bw * 0.5, top - R * 0.16, bw * 0.24, R * 0.12), // the block on its way
-  );
+  // pins and traces on all four sides
+  const pins = 7, step = S / (pins + 1);
+  for (let side = 0; side < 4; side++) {
+    for (let k = 1; k <= pins; k++) {
+      const o = -S / 2 + k * step;
+      const len = R * (0.22 + ((k * 37 + side * 11) % 5) * 0.09);
+      const bend = R * 0.12 * (k < pins / 2 ? -1 : 1);
+      const pts: number[] =
+        side === 0 ? [cx + o, cy - S / 2, cx + o, cy - S / 2 - len, cx + o + bend, cy - S / 2 - len - R * 0.12]
+        : side === 1 ? [cx + S / 2, cy + o, cx + S / 2 + len, cy + o, cx + S / 2 + len + R * 0.12, cy + o + bend]
+        : side === 2 ? [cx + o, cy + S / 2, cx + o, cy + S / 2 + len, cx + o + bend, cy + S / 2 + len + R * 0.12]
+        : [cx - S / 2, cy + o, cx - S / 2 - len, cy + o, cx - S / 2 - len - R * 0.12, cy + o + bend];
+      lines.push(pts);
+    }
+  }
   const pts = alongSegments(polySegs(lines), n, r, 1.1);
   return { pts: finalize(pts, n, L.cx, L.cy, L.R * 0.3, r), lines };
 }
-
 /** Act 3 — bars climbing, with a trend line and an arrow. */
 function growthFigure(L: Layout, n: number, r: () => number): Figure {
   const bw = L.R * 0.17, gap = L.R * 0.08;
