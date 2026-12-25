@@ -5,6 +5,7 @@ import SolutionsSection from "@/components/sections/SolutionsSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import TechStackSection from "@/components/sections/TechStackSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
+import { TESTIMONIALS } from "@/content/testimonials";
 import ProfileSection from "@/components/sections/ProfileSection";
 import ContactSection from "@/components/sections/ContactSection";
 import ClientShowcaseSection from "@/components/sections/ClientShowcaseSection";
@@ -38,8 +39,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <PCBSeparator />
       <ClientShowcaseSection />
       <PCBSeparator />
-      <TestimonialsSection />
-      <PCBSeparator />
+      {/* Shown again as soon as a real client review lands in src/content/testimonials.ts. */}
+      {TESTIMONIALS.length > 0 && (<><TestimonialsSection /><PCBSeparator /></>)}
       <TechStackSection />
       <PCBSeparator />
       <ProfileSection />

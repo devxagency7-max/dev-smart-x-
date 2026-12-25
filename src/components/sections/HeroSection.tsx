@@ -110,7 +110,7 @@ export default function HeroSection() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-screen flex flex-col items-center justify-center pt-28 pb-32 sm:pb-24 overflow-hidden bg-transparent"
+      className="relative min-h-screen flex flex-col items-center justify-center pt-28 pb-32 sm:pb-24 hero-shell overflow-hidden bg-transparent"
     >
       {/* The mark itself, breathing behind the type */}
       <BrandFrame />
@@ -186,7 +186,7 @@ export default function HeroSection() {
         {/* Micro stats */}
         <div
           ref={statsRef}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6 w-full max-w-3xl pt-7 border-t border-white/5"
+          className="hero-stats grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6 w-full max-w-3xl pt-7 border-t border-white/5"
           style={{ opacity: 0 }}
         >
           {statItems.map((s, i) => (

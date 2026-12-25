@@ -30,7 +30,7 @@ export default function Footer() {
       gradientClass: "bg-[#1877F2]",
       accentColor: "#1877F2",
       username: "Dev X",
-      followers: "Follow us on Facebook",
+      followers: isRtl ? "تابعنا على فيسبوك" : "Follow us on Facebook",
       icon: (
         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
           <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -43,7 +43,7 @@ export default function Footer() {
       gradientClass: "bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888]",
       accentColor: "#dc2743",
       username: "dev_smart_x",
-      followers: "Follow us on Instagram",
+      followers: isRtl ? "تابعنا على إنستجرام" : "Follow us on Instagram",
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
@@ -58,7 +58,7 @@ export default function Footer() {
       gradientClass: "bg-black",
       accentColor: "#25F4EE",
       username: "dev.x98",
-      followers: "Follow us on TikTok",
+      followers: isRtl ? "تابعنا على تيك توك" : "Follow us on TikTok",
       icon: (
         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
           <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z"/>
@@ -70,8 +70,8 @@ export default function Footer() {
       label: "Telegram",
       gradientClass: "bg-[#229ED9]",
       accentColor: "#229ED9",
-      username: "t.me/+201107130093",
-      followers: "Chat with us on Telegram",
+      username: "DevSmartX",
+      followers: isRtl ? "كلمنا على تيليجرام" : "Chat with us on Telegram",
       icon: (
         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
           <path d="M12 .02c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.24-.213-.054-.33-.373-.112l-6.87 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.46c.536-.196 1.006.128.832.953z"/>
