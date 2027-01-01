@@ -24,6 +24,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 const FLOORS: { id: string; en: string; ar: string }[] = [
   { id: "about", en: "About", ar: "إحنا مين" },
   { id: "solutions", en: "Services", ar: "خدماتنا" },
+  { id: "lab", en: "Glimpse", ar: "نبذة" },
   { id: "projects", en: "Work", ar: "شغلنا" },
   { id: "clients", en: "Clients", ar: "عملاءنا" },
   { id: "testimonials", en: "Reviews", ar: "الآراء" },

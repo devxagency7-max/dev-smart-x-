@@ -205,7 +205,7 @@ export default function FloatingSocialDock() {
   return (
     <>
       {/* ── Bottom-left: Phone + WhatsApp chat bubble ───────────────── */}
-      <div ref={waRef} className="fixed z-50 bottom-4 sm:bottom-6 left-4 sm:left-6 flex flex-col gap-2.5 items-start">
+      <div ref={waRef} className="site-dock fixed z-50 bottom-4 sm:bottom-6 left-4 sm:left-6 flex flex-col gap-2.5 items-start">
         <AnimatePresence>
           {showWaPopup && (
             <WhatsAppChatPopup
@@ -257,7 +257,7 @@ export default function FloatingSocialDock() {
 
       {/* ── Desktop Fixed Dock — premium futuristic glass dock ───────── */}
       <div
-        className={`fixed z-40 top-1/2 -translate-y-1/2 hidden md:flex ${
+        className={`site-dock fixed z-40 top-1/2 -translate-y-1/2 hidden md:flex ${
           isRtl ? "left-6" : "right-6"
         }`}
       >
@@ -311,7 +311,7 @@ export default function FloatingSocialDock() {
       `}</style>
 
       {/* ── Mobile FAB ──────────────────────────────────────────────── */}
-      <div className={`fixed z-40 bottom-6 md:hidden ${isRtl ? "left-24" : "right-6"}`}>
+      <div className={`site-dock fixed z-40 bottom-6 md:hidden ${isRtl ? "left-24" : "right-6"}`}>
         <AnimatePresence>
           {isOpen && (
             <motion.div

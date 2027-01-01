@@ -91,6 +91,8 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
           {L(project.title)}
         </h3>
 
+        <p className={`text-white/90 leading-relaxed font-dm-sans ${wide ? "text-lg" : "text-[15px]"}`}>{L(project.hook)}</p>
+
         <p className={`text-[13px] text-white/50 leading-relaxed font-dm-sans flex-grow ${wide ? "line-clamp-3" : "line-clamp-2"}`}>
           {L(project.summary)}
         </p>
@@ -107,7 +109,7 @@ export default function ProjectCard({ project, wide = false }: { project: Projec
 
         <div className="border-t border-white/5 pt-4 flex items-center justify-between text-xs font-bold font-syne">
           <span className="flex items-center gap-1.5 text-brand-blue-glow">
-            {isRtl ? "تفاصيل المشروع" : "View case study"}
+            {isRtl ? "شوف عملناها إزاي" : "See how we did it"}
             <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
           </span>
           <span className="text-[10px] font-mono text-white/25 font-normal">{project.tags.slice(0, 2).join(" · ")}</span>

@@ -80,7 +80,7 @@ export function ScrollProgressBar() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-brand-blue-electric via-brand-cyan to-brand-blue-glow origin-left z-[100]"
+      className="site-dock fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-brand-blue-electric via-brand-cyan to-brand-blue-glow origin-left z-[100]"
       style={{ scaleX }}
     />
   );

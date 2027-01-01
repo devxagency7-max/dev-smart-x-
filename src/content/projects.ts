@@ -38,6 +38,10 @@ export interface Project {
   sector: Bilingual;
   title: Bilingual;
   summary: Bilingual;
+  /** The line that stops the reader on the card. A question or a fact from the work, never an invented number. */
+  hook: Bilingual;
+  /** Closing question and invitation, above the WhatsApp button. */
+  ask: { title: Bilingual; text: Bilingual };
   challenge: Bilingual;
   solution: Bilingual;
   features: { en: string[]; ar: string[] };
@@ -76,6 +80,11 @@ export const PROJECTS: Project[] = [
     summary: {
       en: "A bilingual store for an Egyptian socks and sportswear brand: catalogue, build-your-own six-pack, order tracking, an admin panel, Telegram alerts and a live link to the shipping company.",
       ar: "متجر بالعربي والإنجليزي لبراند مصري للشرابات والملابس الرياضية: كتالوج، باك الـ٦ اللي العميل بيكوّنه بنفسه، تتبع الطلبات، لوحة تحكم، تنبيهات تليجرام، وربط مباشر بشركة الشحن.",
+    },
+    hook: { en: "How many orders slip away while you copy them out by hand?", ar: "كام طلب بيضيع منك وإنت بتنقله بإيدك لشركة الشحن؟" },
+    ask: {
+      title: { en: "Is your shop still running on chats and a spreadsheet?", ar: "محلك لسه ماشي بالشات والشيت؟" },
+      text: { en: "Tell us what you sell. We will tell you what the store should do on its own, so you can get back to selling.", ar: "قولنا بتبيع إيه، ونقولك إيه اللي المتجر يعمله لوحده وإنت تفضى للبيع." },
     },
     challenge: {
       en: "545 sells dozens of designs in small batches, mostly as mix-and-match packs. Off-the-shelf store builders could not handle a pack the customer assembles themselves, and every order still had to be copied by hand to the courier.",
@@ -136,6 +145,11 @@ export const PROJECTS: Project[] = [
     summary: {
       en: "An iOS and Android app where students in Beni Suef find, check and book housing from wherever they are — with verified listings, a confirmation deposit and in-app chat.",
       ar: "تطبيق iOS وأندرويد الطلبة في بني سويف بيلاقوا فيه سكن، يشوفوه ويحجزوه وهما في مكانهم — بإعلانات متراجعة، وعربون تأكيد، ومحادثة جوه التطبيق.",
+    },
+    hook: { en: "They used to travel just to see a flat. Now they book it from bed.", ar: "كانوا بيسافروا علشان يشوفوا شقة. دلوقتي بيحجزوها وهما في السرير." },
+    ask: {
+      title: { en: "That app idea you keep putting off: who will launch it first?", ar: "فكرة التطبيق اللي مأجّلها من زمان: مين هينزّلها الأول، إنت ولا غيرك؟" },
+      text: { en: "Send us the idea in two lines, even if it is half-formed. We took this one from a blank page to both app stores.", ar: "ابعتلنا الفكرة في سطرين، حتى لو لسه مش كاملة. التطبيق ده مسكناه من ورقة فاضية لحد المتجرين." },
     },
     challenge: {
       en: "Students coming to Beni Suef had to travel just to view a flat, deal with listings that did not match reality, and had no safe way to hold a place before arriving.",
@@ -198,6 +212,11 @@ export const PROJECTS: Project[] = [
       en: "A security platform for gas stations and storage facilities that spots safety violations, unauthorised access and suspicious activity on camera in real time.",
       ar: "منصة أمان لمحطات الغاز ومنشآت التخزين بتكشف مخالفات السلامة والدخول غير المصرح والنشاط المريب من الكاميرات لحظياً.",
     },
+    hook: { en: "Your cameras record everything. Who is actually watching?", ar: "كاميراتك بتسجل كل حاجة. بس مين اللي بيتفرج؟" },
+    ask: {
+      title: { en: "Would you rather find out now, or from the recording tomorrow?", ar: "تحب تعرف دلوقتي، ولا من التسجيل بكرة؟" },
+      text: { en: "Tell us what your cameras should catch. We work on top of the ones you already have.", ar: "قولنا عايز كاميراتك تلقط إيه. بنشتغل على الكاميرات اللي عندك أصلاً." },
+    },
     challenge: {
       en: "Gas sites run around the clock with many cameras and few people watching them. Missing protective gear, a stranger in a restricted zone or a theft attempt could go unnoticed until it was too late.",
       ar: "مواقع الغاز شغالة طول اليوم بكاميرات كتير وناس قليلة بتراقبها. إن حد ناسي معدات الوقاية، أو غريب دخل منطقة ممنوعة، أو محاولة سرقة — ممكن تعدي من غير ما حد ياخد باله إلا بعد فوات الأوان.",
@@ -231,6 +250,11 @@ export const PROJECTS: Project[] = [
     summary: {
       en: "Reads contracts with OCR, understands them, pulls out the key information and exports clean, structured data to Excel, PDF or CSV.",
       ar: "بتقرا العقود بالـOCR، تفهمها، تطلّع المعلومات المهمة، وتصدّر بيانات منظمة لـExcel أو PDF أو CSV.",
+    },
+    hook: { en: "There is a clause in one of your contracts that nobody has read.", ar: "فيه بند في عقد من عقودك محدش قراه لحد دلوقتي." },
+    ask: {
+      title: { en: "Who on your team is still typing contracts into a sheet?", ar: "مين في فريقك لسه بيكتب العقود في شيت بإيده؟" },
+      text: { en: "Tell us what your documents look like and what you need out of them.", ar: "قولنا شكل المستندات عندك إيه، ومحتاج تطلّع منها إيه." },
     },
     challenge: {
       en: "Contracts arrived as scans and PDFs. Someone had to read each one and type the parties, dates, values and obligations into a sheet — slow, repetitive and easy to get wrong.",
@@ -268,6 +292,11 @@ export const PROJECTS: Project[] = [
       en: "A complete web and mobile system that manages more than 15,000 cases for one of Beni Suef's charitable foundations — built on data we cleaned, organised and analysed first.",
       ar: "نظام ويب وتطبيق متكامل بيدير أكتر من 15 ألف حالة لواحدة من مؤسسات العمل الأهلي في بني سويف — مبني على بيانات نظفناها ونظمناها وحللناها الأول.",
     },
+    hook: { en: "15,000 cases, and it all started with files nobody could trust.", ar: "15 ألف حالة، والبداية كانت ملفات محدش يقدر يعتمد عليها." },
+    ask: {
+      title: { en: "Is your data messier than you admit?", ar: "بياناتك ملخبطة أكتر ما بتقول؟" },
+      text: { en: "Good. That is exactly where we start: we clean it first, then build the system on top.", ar: "حلو، إحنا بنبدأ من هنا بالظبط: ننضّفها الأول، وبعدين نبني السيستم فوقيها." },
+    },
     challenge: {
       en: "Years of case records were spread across files, duplicated and inconsistent. The foundation could not get a clear picture of who it serves or follow each case reliably.",
       ar: "سجلات الحالات على مدار سنين كانت متفرقة ومتكررة ومش متسقة، والمؤسسة مكانتش قادرة تشوف صورة واضحة للي بتخدمهم ولا تتابع كل حالة بشكل موثوق.",
@@ -303,6 +332,11 @@ export const PROJECTS: Project[] = [
       en: "Site teams send a photo on Telegram; AI reads it, checks it against the warehouse and supply records, and sends the order to the right supplier on WhatsApp — all tracked and reviewed in one system.",
       ar: "فريق الموقع يبعت صورة على تليجرام؛ الذكاء الاصطناعي يقراها، يراجعها على المخازن والتوريدات، ويبعت الطلب للمورد المناسب على واتساب — وكله بيتسجل ويتراجع على سيستم واحد.",
     },
+    hook: { en: "One photo from the site, and the order is already with the supplier.", ar: "صورة واحدة من الموقع، والطلب بقى عند المورد." },
+    ask: {
+      title: { en: "How many messages does it take you to buy one load of cement?", ar: "كام رسالة بتتبعت عندك علشان تشتري نقلة أسمنت واحدة؟" },
+      text: { en: "Tell us how a request travels in your company today. We will show you which steps can disappear.", ar: "احكيلنا الطلب بيمشي إزاي في شركتك النهارده، ونوريك أنهي خطوات ممكن تختفي." },
+    },
     challenge: {
       en: "Material requests came from sites as photos and messages. Checking them against stock, chasing suppliers and following up deliveries was manual, slow and hard to audit.",
       ar: "طلبات الخامات كانت بتيجي من المواقع صور ورسايل، ومراجعتها على المخزن ومتابعة الموردين والتوريدات كان شغل يدوي وبطيء وصعب مراجعته.",
@@ -333,6 +367,11 @@ export const PROJECTS: Project[] = [
     summary: {
       en: "An AI recruiting assistant that screens incoming CVs, ranks the best candidates, asks them screening questions before the HR interview and books the meeting.",
       ar: "مساعد توظيف بالذكاء الاصطناعي بيفرز السير الذاتية اللي بتوصل، يرتب أفضل المرشحين، يسألهم أسئلة مبدئية قبل مقابلة الـHR، ويحجز الميعاد.",
+    },
+    hook: { en: "The best candidate is in CV number 214. Will you get that far?", ar: "أحسن مرشح في السي في رقم 214. هتوصله؟" },
+    ask: {
+      title: { en: "How many days does your team lose reading CVs?", ar: "كام يوم بيضيع من فريقك في قراية السي فيهات؟" },
+      text: { en: "Tell us which role is hardest to fill. We will show you how a shortlist can reach you with the answers in it.", ar: "قولنا أصعب وظيفة بتدوّر لها على حد، ونوريك إزاي القايمة توصلك جاهزة والإجابات فيها." },
     },
     challenge: {
       en: "Every opening brought in hundreds of CVs. The HR team spent days reading them and arranging calls before talking to a single strong candidate.",

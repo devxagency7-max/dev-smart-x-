@@ -37,8 +37,8 @@ export default function ProjectsSection() {
           <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-brand-cyan to-transparent" />
           <p className="text-white/55 text-lg leading-relaxed font-dm-sans">
             {isRtl
-              ? "متاجر وتطبيقات وأنظمة بيستخدمها عملاءنا كل يوم. الأنظمة الداخلية بنعرضها من بره بس، احتراماً لخصوصية أصحابها."
-              : "Stores, apps and systems our clients use every day. Internal systems are described from the outside only, out of respect for their owners."}
+              ? "كل مشروع هنا بدأ بمشكلة كان صاحبها متعوّد عليها. لو لقيت مشكلتك وسطهم، كلّمنا. الأنظمة الداخلية بنعرضها من بره بس، احتراماً لخصوصية أصحابها."
+              : "Every project here began with a problem its owner had got used to. If you spot yours, talk to us. Internal systems are described from the outside only, out of respect for their owners."}
           </p>
         </motion.div>
 

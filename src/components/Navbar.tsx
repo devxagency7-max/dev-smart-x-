@@ -12,7 +12,7 @@ import { Menu, X } from "lucide-react";
 export { scrollToSection };
 
 // ── Section anchors — order matters (top → bottom) ─────────────────────────
-const SECTIONS = ["hero", "journey", "about", "process", "solutions", "projects", "clients", "testimonials", "contact"];
+const SECTIONS = ["hero", "journey", "about", "process", "solutions", "lab", "projects", "clients", "testimonials", "contact"];
 
 export default function Navbar() {
   const [isOpen,        setIsOpen]        = useState(false);
@@ -74,6 +74,7 @@ export default function Navbar() {
   const navItems = [
     { key: "about",     anchor: "about"    },
     { key: "solutions", anchor: "solutions"},
+    { key: "lab",       anchor: "lab"      },
     { key: "projects",  anchor: "projects" },
     { key: "clients",   anchor: "clients"  },
     { key: "process",   anchor: "process"  },

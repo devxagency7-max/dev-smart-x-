@@ -123,6 +123,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
 
           <h1 className="font-syne font-black text-white text-3xl md:text-5xl leading-[1.1] max-w-4xl">{L(p.title)}</h1>
+          <p className="text-white text-xl md:text-2xl leading-relaxed max-w-3xl font-dm-sans">{L(p.hook)}</p>
           <p className="text-white/60 text-base md:text-lg leading-[1.9] max-w-3xl font-dm-sans">{L(p.summary)}</p>
 
           {p.links.length > 0 && (
@@ -236,10 +237,10 @@ export default async function ProjectPage({ params }: Props) {
         {/* ── CTA ── */}
         <section className="glass-panel rounded-3xl p-10 md:p-14 flex flex-col items-center text-center gap-5 border border-white/10">
           <h2 className="font-syne font-black text-2xl md:text-3xl text-white">
-            {isAr ? "عايز حاجة زي كده لشغلك؟" : "Want something like this for your business?"}
+            {L(p.ask.title)}
           </h2>
           <p className="text-white/55 max-w-lg">
-            {isAr ? "ابعتلنا على واتساب واحكيلنا محتاج إيه — بنرد في نفس اليوم." : "Message us on WhatsApp and tell us what you need — we reply the same day."}
+            {L(p.ask.text)} {isAr ? "بنرد في نفس اليوم." : "We reply the same day."}
           </p>
           <a
             href={whatsappLink(isAr ? `أهلاً DevSmartX، شفت مشروع "${p.title.ar}" وعايز حاجة زيه.` : `Hi DevSmartX, I saw "${p.title.en}" and I'd like something similar.`)}

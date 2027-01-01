@@ -1916,3 +1916,27 @@ html[data-intro-seen] .devx-intro { display: none !important; }
   .floor-label b { color: var(--color-brand-blue-glow); font-weight: 700; margin-inline-end: 0.3rem; }
   .floor-stop.is-active .floor-label { opacity: 1; transform: none; }
 }
+
+/* Concept pages own the whole screen: the company chrome steps aside. */
+html:has(.immersive-page) #site-shell > nav,
+html:has(.immersive-page) #site-shell > footer,
+html:has(.immersive-page) .ambient-field,
+html:has(.immersive-page) .site-dock { display: none !important; }
+
+/* Holding the page still behind a dialog must not create a scroll container:
+   that would unpin the sticky 3D stage. */
+html:has(.immersive-page) body { overflow-x: clip; }
+html.lenis-stopped:has(.immersive-page) { overflow: clip; }
+
+/* ── The Lab: concept pieces on the home page and /lab ───────────────────── */
+.lab-piece { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: center; }
+.lab-piece:nth-child(even) { grid-template-columns: 1fr 1.55fr; }
+.lab-piece:nth-child(even) .lab-shot { order: 2; }
+.lab-shot { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #14206a; }
+.lab-shot img { object-fit: cover; transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.lab-shot:hover img { transform: scale(1.045); }
+@media (max-width: 900px) {
+  .lab-piece, .lab-piece:nth-child(even) { grid-template-columns: 1fr; }
+  .lab-piece:nth-child(even) .lab-shot { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .lab-shot img { transition: none; } }

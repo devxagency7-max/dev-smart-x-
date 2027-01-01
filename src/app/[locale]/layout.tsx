@@ -170,7 +170,7 @@ export default async function RootLayout({
   const gscId = process.env.NEXT_PUBLIC_GSC_VERIFICATION_ID;
 
   return (
-    <html lang={locale} dir={dir} className={`${outfit.variable} ${cairo.variable}`}>
+    <html lang={locale} dir={dir} className={`${outfit.variable} ${cairo.variable}`} suppressHydrationWarning>
       <head>
         {/* Runs before first paint: a visitor who has already seen the intro
             this session skips the curtain entirely instead of waiting ~3s. */}

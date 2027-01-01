@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
 import SolutionsSection from "@/components/sections/SolutionsSection";
+import LabSection from "@/components/sections/LabSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import TechStackSection from "@/components/sections/TechStackSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
@@ -36,6 +37,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <AboutSection />
       <PCBSeparator />
       <SolutionsSection />
+      <PCBSeparator />
+      <LabSection />
       <PCBSeparator />
       <ProjectsSection />
       <PCBSeparator />

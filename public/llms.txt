@@ -24,6 +24,10 @@ Contact: info@devsmartx.com · WhatsApp / phone +20 110 713 0093
 - Al-Aqsa Contracting — AI automation over Telegram and WhatsApp
 - Top Service — AI HR: CV screening, pre-interviews, scheduling
 
+## Lab (design concepts by DevSmartX, not client work)
+- AWAN — interactive 3D store: a tourbillon watch that comes apart and reassembles on scroll, 360° product view: https://devsmartx.com/en/lab/awan
+- DAR — smart-home app design with liquid-glass controls over a photoreal villa: https://devsmartx.com/en/lab/dar
+
 ## Key pages
 - Home: https://devsmartx.com/en
 - Portfolio: https://devsmartx.com/en/portfolio
